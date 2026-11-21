@@ -1,6 +1,6 @@
 # Changelog
 
-I use this file to record user-facing changes, newest first. I'll follow [Keep a Changelog](https://keepachangelog.com/) and [Semantic Versioning](https://semver.org/) when releases begin.
+This file records user-facing changes, newest first. Releases will follow [Keep a Changelog](https://keepachangelog.com/) and [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
@@ -8,6 +8,6 @@ I use this file to record user-facing changes, newest first. I'll follow [Keep a
 
 - Added repository rules to keep secrets, personal files, simulation data, and local tests out of Git.
 - Added a five-slot model-provider configuration template.
-- Added the project overview, license, security policy, code of conduct, and GitHub issue templates.
+- Added the project overview, licence, security policy, code of conduct, and GitHub issue templates.
 
-I'll add release dates, version tags, and comparison links with the first tagged release.
+Release dates, version tags, and comparison links will be added with the first tagged release.

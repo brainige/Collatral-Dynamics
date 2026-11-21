@@ -1,84 +1,84 @@
 # Contributor Covenant 3.0 Code of Conduct
 
-## My Commitment
+## Our commitment
 
-I want Collatral Dynamics to be welcoming and safe, with fair access for everyone.
+We want Collatral Dynamics to be welcoming and safe, with fair access for everyone.
 
-I expect this community to respect each person's dignity and rights. I also expect respect for every contribution. That applies regardless of race, ethnicity, caste, color, age, physical characteristics, neurodiversity, disability, sex or gender, gender identity or expression, sexual orientation, language, philosophy or religion, national or social origin, socio-economic position, level of education, or other status. Everyone who participates in good faith and follows this Covenant receives the same participation privileges.
+We expect every participant to respect each person's dignity and rights. We also expect respect for every contribution. These expectations apply regardless of race, ethnicity, caste, colour, age, disability, neurodiversity, or physical characteristics. They also cover sex or gender, gender identity or expression, sexual orientation, and language. The same applies to philosophy, religion, national or social origin, socio-economic position, level of education, and other status. Everyone who participates in good faith and follows this Covenant receives the same participation privileges.
 
-## Encouraged Behaviors
+## Encouraged behaviours
 
-Social norms differ across cultures and backgrounds, so I expect everyone to be mindful that words and actions may be read differently. Native language can affect that too.
+Social norms differ across cultures and backgrounds. Native language can affect how others read words and actions. We expect participants to keep these differences in mind.
 
-I ask everyone to act with these values in mind:
+We ask participants to act with these values in mind:
 
-1. Respecting the **purpose of our community**, our activities, and our ways of gathering.
-2. Engaging **kindly and honestly** with others.
-3. Respecting **different viewpoints** and experiences.
-4. **Taking responsibility** for our actions and contributions.
-5. Gracefully giving and accepting **constructive feedback**.
-6. Committing to **repairing harm** when it occurs.
-7. Behaving in other ways that promote and sustain the **well-being of our community**.
+1. Respect the **purpose of our community**, our activities, and our ways of gathering.
+2. Engage **kindly and honestly** with others.
+3. Respect **different viewpoints** and experiences.
+4. **Take responsibility** for our actions and contributions.
+5. Give and accept **constructive feedback** gracefully.
+6. Commit to **repairing harm** when it occurs.
+7. Behave in ways that promote and sustain the **well-being of our community**.
 
-## Restricted Behaviors
+## Restricted behaviours
 
-I don't allow the following behaviours in this community. Committing, threatening, or promoting them is a violation of this Code of Conduct.
+We do not allow the following behaviours in this community. Committing, threatening, or promoting them violates this Code of Conduct.
 
-1. **Harassment.** Violating explicitly expressed boundaries or engaging in unnecessary personal attention after any clear request to stop.
+1. **Harassment.** Violating explicitly expressed boundaries or continuing unnecessary personal attention after any clear request to stop.
 2. **Character attacks.** Making insulting, demeaning, or pejorative comments directed at a community member or group of people.
-3. **Stereotyping or discrimination.** Characterizing anyone's personality or behavior on the basis of immutable identities or traits.
-4. **Sexualization.** Behaving in a way that would generally be considered inappropriately intimate in the context or purpose of the community.
-5. **Violating confidentiality**. Sharing or acting on someone's personal or private information without their permission.
+3. **Stereotyping or discrimination.** Characterising anyone's personality or behaviour on the basis of immutable identities or traits.
+4. **Sexualisation.** Behaving in a way that would generally be considered inappropriately intimate in the context or purpose of the community.
+5. **Violating confidentiality.** Sharing or acting on someone's personal or private information without their permission.
 6. **Endangerment.** Causing, encouraging, or threatening violence or other harm toward any person or group.
-7. Behaving in other ways that **threaten the well-being** of our community.
+7. **Other harmful behaviour.** Behaving in other ways that threaten the well-being of our community.
 
-### Other Restrictions
+### Other restrictions
 
 1. **Misleading identity.** Impersonating someone else for any reason, or pretending to be someone else to evade enforcement actions.
 2. **Failing to credit sources.** Not properly crediting the sources of content you contribute.
-3. **Promotional materials**. Sharing marketing or other commercial content in a way that is outside the norms of the community.
-4. **Irresponsible communication.** Failing to responsibly present content which includes, links or describes any other restricted behaviors.
+3. **Promotional materials.** Sharing marketing or other commercial content outside the norms of the community.
+4. **Irresponsible communication.** Failing to present content responsibly when it includes, links to, or describes any other restricted behaviours.
 
-## Reporting an Issue
+## Reporting an issue
 
-Tensions can occur between community members even when they are trying their best to collaborate. Not every conflict represents a code of conduct violation, and this Code of Conduct reinforces encouraged behaviors and norms that can help avoid conflicts and minimize harm.
+Tensions can occur between community members who are trying to collaborate, but not every conflict violates this Code of Conduct. These norms can help participants avoid conflict and minimise harm.
 
-When an incident occurs, report it promptly to me at **brainigemee@gmail.com**. You can also use [GitHub private vulnerability reporting](https://github.com/brainige/Collatral-Dynamics/security) after it has been enabled. Do not post a sensitive incident in a public issue. Never include API keys, private files, or personal evidence in a public issue.
+When an incident occurs, please report it promptly to me at **brainigemee@gmail.com**. You can also use [GitHub private vulnerability reporting](https://github.com/brainige/Collatral-Dynamics/security) after it has been enabled. Do not post a sensitive incident in a public issue. Never include API keys, private files, or personal evidence in a public issue.
 
 I'll acknowledge a report within 14 days, review the available evidence, and protect the reporter's identity. I handle reports privately. I don't allow retaliation against a reporter or an affected person.
 
 ## Maintainer responsibility and appeals
 
-I'm the sole maintainer, and I decide how this code is enforced. No committee exists.
+I'm the sole maintainer and decide how to enforce this code. No committee exists.
 
 You may appeal a decision within 14 days by writing to the same contact. Explain what the decision missed and include any new evidence. I'll review the appeal and may change the decision.
 
-If a report or appeal involves me, don't ask me to decide it. Use [GitHub Support](https://support.github.com/) for an external review of the platform issue. I won't appoint a fictitious independent moderator.
+If a report or appeal involves me, don't ask me to decide it. Use [GitHub Support](https://support.github.com/) for an external review of the platform issue. I can't arrange independent moderation.
 
 I'll review the reporting contact and this process at each major release.
 
-## Addressing and Repairing Harm
+## Addressing and repairing harm
 
 If my investigation finds a violation, I'll use the following enforcement ladder to decide how best to repair harm. The response will reflect the incident's impact on the people involved and the wider community. I may skip lower rungs when a violation is severe.
 
 1) Warning
  1) Event: A violation involving a single incident or series of incidents.
  2) Consequence: A private, written warning from me.
- 3) Repair: Examples of repair include a private written apology, acknowledgement of responsibility, and seeking clarification on expectations.
-2) Temporarily Limited Activities
- 1) Event: A repeated incidence of a violation that previously resulted in a warning, or the first incidence of a more serious violation.
- 2) Consequence: A private, written warning with a time-limited cooldown period designed to show the seriousness of the situation and give the community members involved time to process the incident. The cooldown period may be limited to particular communication channels or interactions with particular community members.
- 3) Repair: Examples of repair may include making an apology, using the cooldown period to reflect on actions and impact, and being thoughtful about re-entering community spaces after the period is over.
-3) Temporary Suspension
- 1) Event: A pattern of repeated violation that I've tried to address with warnings, or a single serious violation.
- 2) Consequence: A private written warning with conditions for return from suspension. In general, temporary suspensions give the person being suspended time to reflect upon their behavior and possible corrective actions.
- 3) Repair: Examples of repair include respecting the spirit of the suspension, meeting the specified conditions for return, and being thoughtful about how to reintegrate with the community when the suspension is lifted.
-4) Permanent Ban
- 1) Event: A pattern of repeated code of conduct violations that other steps on the ladder have failed to resolve, or a violation so serious that I determine there is no way to keep the community safe with this person as a member.
- 2) Consequence: Access to community spaces and communication tools is removed. A permanent ban should be rare. It needs a clear reason and should happen only after other remedies haven't worked.
- 3) Repair: There is no possible repair in cases of this severity.
+ 3) Repair: Examples include a private written apology, acknowledgement of responsibility, and a request to clarify expectations.
+2) Temporarily limited activities
+ 1) Event: A repeated incident after a warning, or the first incident of a more serious violation.
+ 2) Consequence: A private, written warning with a time-limited cooldown period. The cooldown shows the seriousness of the situation and gives those involved time to process the incident. It may apply only to particular channels or interactions with particular community members.
+ 3) Repair: Examples include making an apology and using the cooldown to reflect on actions and impact. Take care when re-entering community spaces after the period ends.
+3) Temporary suspension
+ 1) Event: A pattern of repeated violations that I've tried to address with warnings, or a single serious violation.
+ 2) Consequence: A private written warning with conditions for return from suspension. Temporary suspensions give the suspended person time to reflect on their behaviour and possible corrective actions.
+ 3) Repair: Examples include respecting the spirit of the suspension and meeting the specified conditions for return. Take care when rejoining the community after the suspension ends.
+4) Permanent ban
+ 1) Event: A pattern of repeated violations that other steps have failed to resolve. It can also be a single violation that makes the person's continued membership unsafe for the community.
+ 2) Consequence: I remove access to community spaces and communication tools. A permanent ban should be rare. It needs a clear reason and should happen only after other remedies haven't worked.
+ 3) Repair: No repair is possible.
 
-This enforcement ladder is a guideline, not a promise to use the same response every time. I'll use discretion and judgment in the community's best interests.
+This ladder is a guideline. It does not promise the same response every time. I'll use discretion and judgement in the community's best interests.
 
 ## Scope
 

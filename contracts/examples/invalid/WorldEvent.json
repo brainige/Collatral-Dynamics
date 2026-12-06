@@ -1,0 +1,30 @@
+{
+  "actorPersonId": "00000000-0000-4000-8000-000000000064",
+  "branchId": "00000000-0000-4000-8000-00000000000c",
+  "causationEventId": null,
+  "contractVersion": "1.0.0",
+  "correlationId": "00000000-0000-4000-8000-0000000002bc",
+  "eventId": "00000000-0000-4000-8000-0000000003e8",
+  "id": "00000000-0000-4000-8000-000000000001",
+  "payload": {
+    "data": {
+      "result": "unchanged"
+    },
+    "version": 1
+  },
+  "payloadHash": "34d0e84d5b3126cf768ecdb6b31f256b82ee1d39cb22bf1498ece59dad57c8fc",
+  "previousEventHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "privacyClass": "STANDARD",
+  "randomDrawIndex": "0",
+  "recordedAt": "2026-11-28T10:00:00Z",
+  "revision": 0,
+  "runId": "00000000-0000-4000-8000-00000000000b",
+  "schemaVersion": 1,
+  "seedStreamId": "00000000-0000-4000-8000-000000000320",
+  "sequence": "1",
+  "simTimeUs": "0",
+  "trustSource": "ENGINE",
+  "type": "SYNTHETIC_EVENT",
+  "unknownBoundaryField": null,
+  "worldId": "00000000-0000-4000-8000-00000000000a"
+}

@@ -1,0 +1,9 @@
+{
+  "accessedAt": "2026-11-28T10:00:00Z",
+  "contentHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "publisher": "Example publisher",
+  "region": "global",
+  "title": "Synthetic source",
+  "type": "WEB_SOURCE",
+  "url": "https://example.com/research/source"
+}

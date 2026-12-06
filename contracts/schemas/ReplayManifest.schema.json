@@ -1,0 +1,640 @@
+{
+  "$defs": {
+    "CallAttemptRef": {
+      "additionalProperties": false,
+      "properties": {
+        "artifactId": {
+          "format": "uuid",
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          },
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Artifactid",
+          "type": "string"
+        },
+        "attempt": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Attempt",
+          "type": "integer"
+        },
+        "callId": {
+          "format": "uuid",
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          },
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Callid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "callId",
+        "attempt",
+        "artifactId"
+      ],
+      "title": "CallAttemptRef",
+      "type": "object"
+    },
+    "CheckpointKind": {
+      "enum": [
+        "DAY_GATE",
+        "SLICE",
+        "CHAT_TURN",
+        "MANUAL",
+        "PRE_CHANGE",
+        "PRE_RESTORE",
+        "PRE_SEARCH"
+      ],
+      "title": "CheckpointKind",
+      "type": "string"
+    },
+    "CheckpointRef": {
+      "additionalProperties": false,
+      "properties": {
+        "branchId": {
+          "format": "uuid",
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          },
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Branchid",
+          "type": "string"
+        },
+        "checkpointId": {
+          "$ref": "#/$defs/CrockfordHandle"
+        },
+        "contentDigest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Contentdigest",
+          "type": "string"
+        },
+        "contractVersion": {
+          "pattern": "^1\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(?:\\.(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$",
+          "title": "Contractversion",
+          "type": "string"
+        },
+        "createdAt": {
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$",
+          "title": "Createdat",
+          "type": "string"
+        },
+        "id": {
+          "format": "uuid",
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          },
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/CheckpointKind"
+        },
+        "privacyClass": {
+          "$ref": "#/$defs/PrivacyClass"
+        },
+        "revision": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Revision",
+          "type": "integer"
+        },
+        "runId": {
+          "format": "uuid",
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          },
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Runid",
+          "type": "string"
+        },
+        "schemaVersion": {
+          "maximum": 1,
+          "minimum": 1,
+          "title": "Schemaversion",
+          "type": "integer"
+        },
+        "sequence": {
+          "format": "int64",
+          "pattern": "^(?:(?:(?:0|[1-9][0-9]{0,17})|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6][0-9]{0}|9223372036854775807)|-(?:(?:[1-9][0-9]{0,17})|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-7][0-9]{0}|9223372036854775808))$",
+          "title": "Sequence",
+          "type": "string"
+        },
+        "simTimeUs": {
+          "format": "int64",
+          "pattern": "^(?:(?:(?:0|[1-9][0-9]{0,17})|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6][0-9]{0}|9223372036854775807)|-(?:(?:[1-9][0-9]{0,17})|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-7][0-9]{0}|9223372036854775808))$",
+          "title": "Simtimeus",
+          "type": "string"
+        },
+        "storageSizeBytes": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Storagesizebytes",
+          "type": "integer"
+        },
+        "trustSource": {
+          "$ref": "#/$defs/TrustSource"
+        },
+        "worldId": {
+          "format": "uuid",
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          },
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Worldid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "contractVersion",
+        "id",
+        "revision",
+        "privacyClass",
+        "trustSource",
+        "checkpointId",
+        "contentDigest",
+        "worldId",
+        "runId",
+        "branchId",
+        "sequence",
+        "simTimeUs",
+        "createdAt",
+        "kind",
+        "storageSizeBytes"
+      ],
+      "title": "CheckpointRef",
+      "type": "object"
+    },
+    "CrockfordHandle": {
+      "pattern": "^[0123456789ABCDEFGHJKMNPQRSTVWXYZ]{6}$",
+      "type": "string"
+    },
+    "ImmutableTuple_Annotated_str__AfterValidator__WithJsonSchema__": {
+      "items": {
+        "format": "uuid",
+        "not": {
+          "const": "00000000-0000-0000-0000-000000000000"
+        },
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "ImmutableTuple_CallAttemptRef_": {
+      "items": {
+        "$ref": "#/$defs/CallAttemptRef"
+      },
+      "type": "array"
+    },
+    "ImmutableTuple_ReplayMissingItem_": {
+      "items": {
+        "$ref": "#/$defs/ReplayMissingItem"
+      },
+      "type": "array"
+    },
+    "ImmutableTuple_SourceEpochMapping_": {
+      "items": {
+        "$ref": "#/$defs/SourceEpochMapping"
+      },
+      "type": "array"
+    },
+    "NonEmptyImmutableTuple_Annotated_str__AfterValidator__WithJsonSchema__": {
+      "items": {
+        "format": "uuid",
+        "not": {
+          "const": "00000000-0000-0000-0000-000000000000"
+        },
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "NonEmptyImmutableTuple_CheckpointRef_": {
+      "items": {
+        "$ref": "#/$defs/CheckpointRef"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "NonEmptyImmutableTuple_ReplayArtifact_": {
+      "items": {
+        "$ref": "#/$defs/ReplayArtifact"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "PrivacyClass": {
+      "enum": [
+        "STANDARD",
+        "PRIVATE_SOURCE",
+        "PRIVATE_DERIVED"
+      ],
+      "title": "PrivacyClass",
+      "type": "string"
+    },
+    "ReplayArtifact": {
+      "additionalProperties": false,
+      "properties": {
+        "artifactId": {
+          "format": "uuid",
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          },
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Artifactid",
+          "type": "string"
+        },
+        "contentDigest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Contentdigest",
+          "type": "string"
+        },
+        "hashMatches": {
+          "title": "Hashmatches",
+          "type": "boolean"
+        },
+        "kind": {
+          "maxLength": 100000,
+          "minLength": 1,
+          "title": "Kind",
+          "type": "string"
+        },
+        "present": {
+          "title": "Present",
+          "type": "boolean"
+        },
+        "schemaVersion": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "title": "Schemaversion",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "artifactId",
+        "contentDigest",
+        "schemaVersion",
+        "kind",
+        "present",
+        "hashMatches"
+      ],
+      "title": "ReplayArtifact",
+      "type": "object"
+    },
+    "ReplayMissingItem": {
+      "additionalProperties": false,
+      "properties": {
+        "artifactId": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              },
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Artifactid"
+        },
+        "code": {
+          "pattern": "^[A-Z][A-Z0-9_]{0,99}$",
+          "title": "Code",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code"
+      ],
+      "title": "ReplayMissingItem",
+      "type": "object"
+    },
+    "ReplayStatus": {
+      "enum": [
+        "EXACT_AVAILABLE",
+        "EXACT_UNAVAILABLE"
+      ],
+      "title": "ReplayStatus",
+      "type": "string"
+    },
+    "SourceEpochMapping": {
+      "additionalProperties": false,
+      "properties": {
+        "sourceBranchId": {
+          "format": "uuid",
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          },
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Sourcebranchid",
+          "type": "string"
+        },
+        "sourceRunId": {
+          "format": "uuid",
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          },
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Sourcerunid",
+          "type": "string"
+        },
+        "sourceWorldEpoch": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Sourceworldepoch",
+          "type": "integer"
+        },
+        "sourceWorldId": {
+          "format": "uuid",
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          },
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Sourceworldid",
+          "type": "string"
+        },
+        "targetWorldEpoch": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Targetworldepoch",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "sourceWorldId",
+        "sourceRunId",
+        "sourceBranchId",
+        "sourceWorldEpoch",
+        "targetWorldEpoch"
+      ],
+      "title": "SourceEpochMapping",
+      "type": "object"
+    },
+    "TrustSource": {
+      "enum": [
+        "USER",
+        "MODEL",
+        "WEB",
+        "ENGINE",
+        "IMPORT"
+      ],
+      "title": "TrustSource",
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "EXACT_AVAILABLE"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "missingItems": {
+            "maxItems": 0
+          },
+          "requiredArtifacts": {
+            "items": {
+              "properties": {
+                "hashMatches": {
+                  "const": true
+                },
+                "present": {
+                  "const": true
+                }
+              },
+              "required": [
+                "present",
+                "hashMatches"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "EXACT_UNAVAILABLE"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "anyOf": [
+          {
+            "properties": {
+              "missingItems": {
+                "minItems": 1
+              }
+            }
+          },
+          {
+            "properties": {
+              "requiredArtifacts": {
+                "contains": {
+                  "properties": {
+                    "present": {
+                      "const": false
+                    }
+                  },
+                  "required": [
+                    "present"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "requiredArtifacts": {
+                "contains": {
+                  "properties": {
+                    "hashMatches": {
+                      "const": false
+                    }
+                  },
+                  "required": [
+                    "hashMatches"
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "properties": {
+    "applicationVersion": {
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(?:\\.(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$",
+      "title": "Applicationversion",
+      "type": "string"
+    },
+    "branchId": {
+      "format": "uuid",
+      "not": {
+        "const": "00000000-0000-0000-0000-000000000000"
+      },
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "title": "Branchid",
+      "type": "string"
+    },
+    "checkpointLineage": {
+      "$ref": "#/$defs/NonEmptyImmutableTuple_CheckpointRef_"
+    },
+    "contractVersion": {
+      "pattern": "^1\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(?:\\.(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$",
+      "title": "Contractversion",
+      "type": "string"
+    },
+    "engineSeedArtifactId": {
+      "format": "uuid",
+      "not": {
+        "const": "00000000-0000-0000-0000-000000000000"
+      },
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "title": "Engineseedartifactid",
+      "type": "string"
+    },
+    "eventHeadDigest": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Eventheaddigest",
+      "type": "string"
+    },
+    "eventRandomContextArtifactIds": {
+      "$ref": "#/$defs/ImmutableTuple_Annotated_str__AfterValidator__WithJsonSchema__"
+    },
+    "harnessVersion": {
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(?:\\.(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$",
+      "title": "Harnessversion",
+      "type": "string"
+    },
+    "id": {
+      "format": "uuid",
+      "not": {
+        "const": "00000000-0000-0000-0000-000000000000"
+      },
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "title": "Id",
+      "type": "string"
+    },
+    "lineageDigest": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Lineagedigest",
+      "type": "string"
+    },
+    "logicalCallAttempts": {
+      "$ref": "#/$defs/ImmutableTuple_CallAttemptRef_"
+    },
+    "missingItems": {
+      "$ref": "#/$defs/ImmutableTuple_ReplayMissingItem_"
+    },
+    "moduleSetVersion": {
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(?:\\.(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$",
+      "title": "Modulesetversion",
+      "type": "string"
+    },
+    "privacyClass": {
+      "$ref": "#/$defs/PrivacyClass"
+    },
+    "requiredArtifacts": {
+      "$ref": "#/$defs/NonEmptyImmutableTuple_ReplayArtifact_"
+    },
+    "revision": {
+      "maximum": 9007199254740991,
+      "minimum": 0,
+      "title": "Revision",
+      "type": "integer"
+    },
+    "runId": {
+      "format": "uuid",
+      "not": {
+        "const": "00000000-0000-0000-0000-000000000000"
+      },
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "title": "Runid",
+      "type": "string"
+    },
+    "schemaVersion": {
+      "maximum": 1,
+      "minimum": 1,
+      "title": "Schemaversion",
+      "type": "integer"
+    },
+    "sourceEpochMappings": {
+      "$ref": "#/$defs/ImmutableTuple_SourceEpochMapping_"
+    },
+    "status": {
+      "$ref": "#/$defs/ReplayStatus"
+    },
+    "terminalPolicyArtifactIds": {
+      "$ref": "#/$defs/NonEmptyImmutableTuple_Annotated_str__AfterValidator__WithJsonSchema__"
+    },
+    "trustSource": {
+      "$ref": "#/$defs/TrustSource"
+    },
+    "worldEpoch": {
+      "maximum": 9007199254740991,
+      "minimum": 0,
+      "title": "Worldepoch",
+      "type": "integer"
+    },
+    "worldId": {
+      "format": "uuid",
+      "not": {
+        "const": "00000000-0000-0000-0000-000000000000"
+      },
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "title": "Worldid",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "contractVersion",
+    "id",
+    "revision",
+    "privacyClass",
+    "trustSource",
+    "worldId",
+    "runId",
+    "branchId",
+    "worldEpoch",
+    "lineageDigest",
+    "status",
+    "requiredArtifacts",
+    "logicalCallAttempts",
+    "engineSeedArtifactId",
+    "eventRandomContextArtifactIds",
+    "terminalPolicyArtifactIds",
+    "eventHeadDigest",
+    "checkpointLineage",
+    "sourceEpochMappings",
+    "harnessVersion",
+    "moduleSetVersion",
+    "applicationVersion",
+    "missingItems"
+  ],
+  "title": "ReplayManifest",
+  "type": "object"
+}

@@ -1,0 +1,17 @@
+{
+  "baseUrl": "https://api.example.com/v1",
+  "contractVersion": "1.0.0",
+  "enabled": true,
+  "id": "00000000-0000-4000-8000-000000000001",
+  "keyEnvVar": "LLM_SLOT_1_KEY",
+  "maxConcurrency": 1,
+  "maxRequestsPerRun": 1000,
+  "maxTokensPerRun": 2000000,
+  "model": "synthetic-model",
+  "revision": 0,
+  "rpm": 60,
+  "schemaVersion": 1,
+  "slotId": 1,
+  "timeoutMs": 30000,
+  "unknownBoundaryField": null
+}

@@ -1,0 +1,96 @@
+{
+  "$defs": {
+    "PrivacyClass": {
+      "enum": [
+        "STANDARD",
+        "PRIVATE_SOURCE",
+        "PRIVATE_DERIVED"
+      ],
+      "title": "PrivacyClass",
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "oneOf": [
+        {
+          "properties": {
+            "attachmentId": {
+              "type": "null"
+            },
+            "text": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "text"
+          ]
+        },
+        {
+          "properties": {
+            "attachmentId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "text": {
+              "type": "null"
+            }
+          },
+          "required": [
+            "attachmentId"
+          ]
+        }
+      ]
+    }
+  ],
+  "properties": {
+    "attachmentId": {
+      "anyOf": [
+        {
+          "format": "uuid",
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          },
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Attachmentid"
+    },
+    "privacyClass": {
+      "$ref": "#/$defs/PrivacyClass"
+    },
+    "text": {
+      "anyOf": [
+        {
+          "maxLength": 100000,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Text"
+    },
+    "type": {
+      "const": "USER_INPUT",
+      "title": "Type",
+      "type": "string"
+    }
+  },
+  "required": [
+    "type",
+    "privacyClass"
+  ],
+  "title": "UserInputEvidence",
+  "type": "object"
+}

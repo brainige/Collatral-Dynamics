@@ -1,0 +1,89 @@
+{
+  "$defs": {
+    "OpinionScale": {
+      "additionalProperties": false,
+      "properties": {
+        "maximum": {
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "title": "Maximum",
+          "type": "integer"
+        },
+        "minimum": {
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "title": "Minimum",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "minimum",
+        "maximum"
+      ],
+      "title": "OpinionScale",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "conversationId": {
+      "anyOf": [
+        {
+          "format": "uuid",
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          },
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Conversationid"
+    },
+    "opinionScale": {
+      "$ref": "#/$defs/OpinionScale"
+    },
+    "personId": {
+      "format": "uuid",
+      "not": {
+        "const": "00000000-0000-0000-0000-000000000000"
+      },
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "title": "Personid",
+      "type": "string"
+    },
+    "runId": {
+      "format": "uuid",
+      "not": {
+        "const": "00000000-0000-0000-0000-000000000000"
+      },
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "title": "Runid",
+      "type": "string"
+    },
+    "type": {
+      "const": "SIMULATED_OPINION",
+      "title": "Type",
+      "type": "string"
+    },
+    "value": {
+      "maximum": 9007199254740991,
+      "minimum": -9007199254740991,
+      "title": "Value",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "type",
+    "personId",
+    "runId",
+    "opinionScale",
+    "value",
+    "conversationId"
+  ],
+  "title": "SimulatedOpinionEvidence",
+  "type": "object"
+}

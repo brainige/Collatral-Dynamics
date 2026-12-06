@@ -1,0 +1,28 @@
+{
+  "evidenceRefs": [
+    {
+      "evidenceId": "00000000-0000-4000-8000-0000000003e9",
+      "kind": "EXPERIENCE",
+      "ownerPersonId": "00000000-0000-4000-8000-000000000064",
+      "sourceEventId": "00000000-0000-4000-8000-0000000003e8"
+    }
+  ],
+  "personId": "00000000-0000-4000-8000-000000000064",
+  "pressureEvidenceRefs": [
+    {
+      "evidenceId": "00000000-0000-4000-8000-0000000003e9",
+      "kind": "EXPERIENCE",
+      "ownerPersonId": "00000000-0000-4000-8000-000000000064",
+      "sourceEventId": "00000000-0000-4000-8000-0000000003e8"
+    },
+    {
+      "evidenceId": "00000000-0000-4000-8000-0000000007d1",
+      "kind": "RUMOUR",
+      "ownerPersonId": "00000000-0000-4000-8000-000000000064",
+      "sourceEventId": "00000000-0000-4000-8000-0000000007d0"
+    }
+  ],
+  "reasonText": "The actor has direct experience relevant to this action.",
+  "uncertainty": null,
+  "unknownBoundaryField": null
+}

@@ -1,0 +1,194 @@
+{
+  "$defs": {
+    "EnvironmentName": {
+      "pattern": "^[A-Z][A-Z0-9_]{0,127}$",
+      "type": "string"
+    },
+    "SlotId": {
+      "maximum": 5,
+      "minimum": 1,
+      "type": "integer"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "properties": {
+        "baseUrl": {
+          "anyOf": [
+            {
+              "pattern": "^https://[^\\s/@?#]+(?::[0-9]+)?(?:/[^\\s?#]*)?$"
+            },
+            {
+              "pattern": "^http://(?:127(?:\\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])){3}|\\[::1\\])(?::[0-9]+)?(?:/[^\\s?#]*)?$"
+            }
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "pattern": "%"
+              },
+              {
+                "pattern": "\\b(?:[aA][pP][iI][_ -]?[kK][eE][yY]|[aA][cC][cC][eE][sS][sS][_ -]?[tT][oO][kK][eE][nN]|[rR][eE][fF][rR][eE][sS][hH][_ -]?[tT][oO][kK][eE][nN]|[sS][eE][sS][sS][iI][oO][nN][_ -]?(?:[tT][oO][kK][eE][nN]|[kK][eE][yY])|[aA][uU][tT][hH][oO][rR][iI][zZ][aA][tT][iI][oO][nN]|[pP][aA][sS][sS][wW][oO][rR][dD]|[sS][eE][cC][rR][eE][tT]|[sS][eE][cC][rR][eE][tT][_ -]?[kK][eE][yY]|[cC][lL][iI][eE][nN][tT][_ -]?[sS][eE][cC][rR][eE][tT](?:[_ -]?[kK][eE][yY])?|[tT][oO][kK][eE][nN]|[cC][rR][eE][dD][eE][nN][tT][iI][aA][lL](?:s)?|[cC][oO][oO][kK][iI][eE]|[pP][rR][iI][vV][aA][tT][eE][_ -]?[kK][eE][yY]|[sS][eE][tT][_ -]?[cC][oO][oO][kK][iI][eE])\\b\\s*[:=]\\s*\\S+"
+              },
+              {
+                "pattern": "\\b[bB][eE][aA][rR][eE][rR]\\s+[A-Za-z0-9._~+/=-]{8,}"
+              },
+              {
+                "pattern": "-----[bB][eE][gG][iI][nN][^-]+[pP][rR][iI][vV][aA][tT][eE] [kK][eE][yY]-----"
+              },
+              {
+                "pattern": "\\b(?:[kK][eE][yY]|[aA][uU][tT][hH])\\b\\s*[:=]\\s*\\S+"
+              }
+            ]
+          }
+        },
+        "model": {
+          "not": {
+            "anyOf": [
+              {
+                "pattern": "\\b(?:[aA][pP][iI][_ -]?[kK][eE][yY]|[aA][cC][cC][eE][sS][sS][_ -]?[tT][oO][kK][eE][nN]|[rR][eE][fF][rR][eE][sS][hH][_ -]?[tT][oO][kK][eE][nN]|[sS][eE][sS][sS][iI][oO][nN][_ -]?(?:[tT][oO][kK][eE][nN]|[kK][eE][yY])|[aA][uU][tT][hH][oO][rR][iI][zZ][aA][tT][iI][oO][nN]|[pP][aA][sS][sS][wW][oO][rR][dD]|[sS][eE][cC][rR][eE][tT]|[sS][eE][cC][rR][eE][tT][_ -]?[kK][eE][yY]|[cC][lL][iI][eE][nN][tT][_ -]?[sS][eE][cC][rR][eE][tT](?:[_ -]?[kK][eE][yY])?|[tT][oO][kK][eE][nN]|[cC][rR][eE][dD][eE][nN][tT][iI][aA][lL](?:s)?|[cC][oO][oO][kK][iI][eE]|[pP][rR][iI][vV][aA][tT][eE][_ -]?[kK][eE][yY]|[sS][eE][tT][_ -]?[cC][oO][oO][kK][iI][eE])\\b\\s*[:=]\\s*\\S+"
+              },
+              {
+                "pattern": "\\b[bB][eE][aA][rR][eE][rR]\\s+[A-Za-z0-9._~+/=-]{8,}"
+              },
+              {
+                "pattern": "-----[bB][eE][gG][iI][nN][^-]+[pP][rR][iI][vV][aA][tT][eE] [kK][eE][yY]-----"
+              },
+              {
+                "pattern": "\\b(?:[kK][eE][yY]|[aA][uU][tT][hH])\\b\\s*[:=]\\s*\\S+"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "properties": {
+    "baseUrl": {
+      "format": "uri",
+      "minLength": 1,
+      "title": "Baseurl",
+      "type": "string"
+    },
+    "contractVersion": {
+      "pattern": "^1\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(?:\\.(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$",
+      "title": "Contractversion",
+      "type": "string"
+    },
+    "enabled": {
+      "title": "Enabled",
+      "type": "boolean"
+    },
+    "id": {
+      "format": "uuid",
+      "not": {
+        "const": "00000000-0000-0000-0000-000000000000"
+      },
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "title": "Id",
+      "type": "string"
+    },
+    "keyEnvVar": {
+      "$ref": "#/$defs/EnvironmentName"
+    },
+    "maxConcurrency": {
+      "anyOf": [
+        {
+          "exclusiveMinimum": 0,
+          "maximum": 100,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Maxconcurrency"
+    },
+    "maxRequestsPerRun": {
+      "anyOf": [
+        {
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Maxrequestsperrun"
+    },
+    "maxTokensPerRun": {
+      "anyOf": [
+        {
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Maxtokensperrun"
+    },
+    "model": {
+      "maxLength": 100000,
+      "minLength": 1,
+      "title": "Model",
+      "type": "string"
+    },
+    "revision": {
+      "maximum": 9007199254740991,
+      "minimum": 0,
+      "title": "Revision",
+      "type": "integer"
+    },
+    "rpm": {
+      "exclusiveMinimum": 0,
+      "maximum": 100000,
+      "title": "Rpm",
+      "type": "integer"
+    },
+    "schemaVersion": {
+      "maximum": 1,
+      "minimum": 1,
+      "title": "Schemaversion",
+      "type": "integer"
+    },
+    "slotId": {
+      "$ref": "#/$defs/SlotId"
+    },
+    "timeoutMs": {
+      "anyOf": [
+        {
+          "exclusiveMinimum": 0,
+          "maximum": 300000,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Timeoutms"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "contractVersion",
+    "id",
+    "revision",
+    "slotId",
+    "baseUrl",
+    "model",
+    "rpm",
+    "enabled",
+    "keyEnvVar"
+  ],
+  "title": "LlmSlotConfig",
+  "type": "object"
+}

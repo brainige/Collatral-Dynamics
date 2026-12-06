@@ -1,0 +1,574 @@
+{
+  "$defs": {
+    "ClaimStatus": {
+      "enum": [
+        "PENDING",
+        "SUPPORTED",
+        "UNVERIFIED",
+        "SIMULATED",
+        "UNKNOWN"
+      ],
+      "title": "ClaimStatus",
+      "type": "string"
+    },
+    "EngineEventEvidence": {
+      "additionalProperties": false,
+      "properties": {
+        "eventId": {
+          "format": "uuid",
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          },
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Eventid",
+          "type": "string"
+        },
+        "type": {
+          "const": "ENGINE_EVENT",
+          "title": "Type",
+          "type": "string"
+        },
+        "worldId": {
+          "format": "uuid",
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          },
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Worldid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "worldId",
+        "eventId"
+      ],
+      "title": "EngineEventEvidence",
+      "type": "object"
+    },
+    "EvidenceRef": {
+      "discriminator": {
+        "mapping": {
+          "ENGINE_EVENT": "#/$defs/EngineEventEvidence",
+          "SIMULATED_OPINION": "#/$defs/SimulatedOpinionEvidence",
+          "USER_INPUT": "#/$defs/UserInputEvidence",
+          "WEB_SOURCE": "#/$defs/WebSourceEvidence"
+        },
+        "propertyName": "type"
+      },
+      "oneOf": [
+        {
+          "$ref": "#/$defs/WebSourceEvidence"
+        },
+        {
+          "$ref": "#/$defs/UserInputEvidence"
+        },
+        {
+          "$ref": "#/$defs/EngineEventEvidence"
+        },
+        {
+          "$ref": "#/$defs/SimulatedOpinionEvidence"
+        }
+      ]
+    },
+    "ImmutableTuple_Annotated_str__AfterValidator__WithJsonSchema__": {
+      "items": {
+        "format": "uuid",
+        "not": {
+          "const": "00000000-0000-0000-0000-000000000000"
+        },
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "ImmutableTuple_EvidenceRef_": {
+      "items": {
+        "$ref": "#/$defs/EvidenceRef"
+      },
+      "type": "array"
+    },
+    "OpinionScale": {
+      "additionalProperties": false,
+      "properties": {
+        "maximum": {
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "title": "Maximum",
+          "type": "integer"
+        },
+        "minimum": {
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "title": "Minimum",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "minimum",
+        "maximum"
+      ],
+      "title": "OpinionScale",
+      "type": "object"
+    },
+    "PrivacyClass": {
+      "enum": [
+        "STANDARD",
+        "PRIVATE_SOURCE",
+        "PRIVATE_DERIVED"
+      ],
+      "title": "PrivacyClass",
+      "type": "string"
+    },
+    "SimulatedOpinionEvidence": {
+      "additionalProperties": false,
+      "properties": {
+        "conversationId": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              },
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Conversationid"
+        },
+        "opinionScale": {
+          "$ref": "#/$defs/OpinionScale"
+        },
+        "personId": {
+          "format": "uuid",
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          },
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Personid",
+          "type": "string"
+        },
+        "runId": {
+          "format": "uuid",
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          },
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Runid",
+          "type": "string"
+        },
+        "type": {
+          "const": "SIMULATED_OPINION",
+          "title": "Type",
+          "type": "string"
+        },
+        "value": {
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "title": "Value",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "type",
+        "personId",
+        "runId",
+        "opinionScale",
+        "value",
+        "conversationId"
+      ],
+      "title": "SimulatedOpinionEvidence",
+      "type": "object"
+    },
+    "TrustSource": {
+      "enum": [
+        "USER",
+        "MODEL",
+        "WEB",
+        "ENGINE",
+        "IMPORT"
+      ],
+      "title": "TrustSource",
+      "type": "string"
+    },
+    "UserInputEvidence": {
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "oneOf": [
+            {
+              "properties": {
+                "attachmentId": {
+                  "type": "null"
+                },
+                "text": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "text"
+              ]
+            },
+            {
+              "properties": {
+                "attachmentId": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "text": {
+                  "type": "null"
+                }
+              },
+              "required": [
+                "attachmentId"
+              ]
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "attachmentId": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              },
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Attachmentid"
+        },
+        "privacyClass": {
+          "$ref": "#/$defs/PrivacyClass"
+        },
+        "text": {
+          "anyOf": [
+            {
+              "maxLength": 100000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Text"
+        },
+        "type": {
+          "const": "USER_INPUT",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "privacyClass"
+      ],
+      "title": "UserInputEvidence",
+      "type": "object"
+    },
+    "WebSourceEvidence": {
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "properties": {
+            "url": {
+              "pattern": "^https://[^\\s/@?#]+(?::[0-9]+)?(?:[/?#][^\\s]*)?$"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "accessedAt": {
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$",
+          "title": "Accessedat",
+          "type": "string"
+        },
+        "contentHash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Contenthash",
+          "type": "string"
+        },
+        "publisher": {
+          "anyOf": [
+            {
+              "maxLength": 100000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Publisher"
+        },
+        "region": {
+          "anyOf": [
+            {
+              "maxLength": 100000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Region"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "maxLength": 100000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Title"
+        },
+        "type": {
+          "const": "WEB_SOURCE",
+          "title": "Type",
+          "type": "string"
+        },
+        "url": {
+          "format": "uri",
+          "minLength": 1,
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "url",
+        "contentHash",
+        "accessedAt",
+        "region",
+        "title"
+      ],
+      "title": "WebSourceEvidence",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "properties": {
+        "sourceRunIds": {
+          "uniqueItems": true
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "SUPPORTED"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "evidenceRefs": {
+            "minItems": 1,
+            "not": {
+              "items": {
+                "$ref": "#/$defs/SimulatedOpinionEvidence"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "SIMULATED"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "evidenceRefs": {
+            "items": {
+              "$ref": "#/$defs/SimulatedOpinionEvidence"
+            },
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "PENDING",
+              "UNVERIFIED",
+              "UNKNOWN"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "uncertaintyNote": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "uncertaintyNote"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "evidenceRefs": {
+            "contains": {
+              "properties": {
+                "privacyClass": {
+                  "enum": [
+                    "PRIVATE_SOURCE",
+                    "PRIVATE_DERIVED"
+                  ]
+                },
+                "type": {
+                  "const": "USER_INPUT"
+                }
+              },
+              "required": [
+                "type",
+                "privacyClass"
+              ]
+            }
+          }
+        },
+        "required": [
+          "evidenceRefs"
+        ]
+      },
+      "then": {
+        "properties": {
+          "privacyClass": {
+            "const": "PRIVATE_DERIVED"
+          }
+        }
+      }
+    }
+  ],
+  "properties": {
+    "claimId": {
+      "format": "uuid",
+      "not": {
+        "const": "00000000-0000-0000-0000-000000000000"
+      },
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "title": "Claimid",
+      "type": "string"
+    },
+    "contractVersion": {
+      "pattern": "^1\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(?:\\.(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$",
+      "title": "Contractversion",
+      "type": "string"
+    },
+    "evidenceRefs": {
+      "$ref": "#/$defs/ImmutableTuple_EvidenceRef_"
+    },
+    "id": {
+      "format": "uuid",
+      "not": {
+        "const": "00000000-0000-0000-0000-000000000000"
+      },
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "title": "Id",
+      "type": "string"
+    },
+    "privacyClass": {
+      "$ref": "#/$defs/PrivacyClass"
+    },
+    "revision": {
+      "maximum": 9007199254740991,
+      "minimum": 0,
+      "title": "Revision",
+      "type": "integer"
+    },
+    "schemaVersion": {
+      "maximum": 1,
+      "minimum": 1,
+      "title": "Schemaversion",
+      "type": "integer"
+    },
+    "sourceRunIds": {
+      "$ref": "#/$defs/ImmutableTuple_Annotated_str__AfterValidator__WithJsonSchema__"
+    },
+    "status": {
+      "$ref": "#/$defs/ClaimStatus"
+    },
+    "text": {
+      "maxLength": 100000,
+      "minLength": 1,
+      "title": "Text",
+      "type": "string"
+    },
+    "trustSource": {
+      "$ref": "#/$defs/TrustSource"
+    },
+    "uncertaintyNote": {
+      "anyOf": [
+        {
+          "maxLength": 100000,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Uncertaintynote"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "contractVersion",
+    "id",
+    "revision",
+    "privacyClass",
+    "trustSource",
+    "claimId",
+    "text",
+    "evidenceRefs",
+    "sourceRunIds",
+    "status"
+  ],
+  "title": "Claim",
+  "type": "object"
+}

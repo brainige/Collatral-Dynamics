@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "basePopulation": {
+            "maximum": 50,
+            "minimum": 1
+          }
+        },
+        "required": [
+          "basePopulation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "birthAllowance": {
+            "const": 5
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "basePopulation": {
+            "maximum": 100,
+            "minimum": 51
+          }
+        },
+        "required": [
+          "basePopulation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "birthAllowance": {
+            "const": 10
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "basePopulation": {
+            "minimum": 101
+          }
+        },
+        "required": [
+          "basePopulation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "birthAllowance": {
+            "const": 20
+          }
+        }
+      }
+    }
+  ],
+  "properties": {
+    "basePopulation": {
+      "maximum": 9007199254740971,
+      "minimum": 1,
+      "title": "Basepopulation",
+      "type": "integer"
+    },
+    "birthAllowance": {
+      "maximum": 20,
+      "minimum": 5,
+      "title": "Birthallowance",
+      "type": "integer"
+    },
+    "ceiling": {
+      "maximum": 9007199254740991,
+      "minimum": 6,
+      "title": "Ceiling",
+      "type": "integer"
+    },
+    "contractVersion": {
+      "pattern": "^1\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(?:\\.(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$",
+      "title": "Contractversion",
+      "type": "string"
+    },
+    "id": {
+      "format": "uuid",
+      "not": {
+        "const": "00000000-0000-0000-0000-000000000000"
+      },
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "title": "Id",
+      "type": "string"
+    },
+    "revision": {
+      "maximum": 9007199254740991,
+      "minimum": 0,
+      "title": "Revision",
+      "type": "integer"
+    },
+    "schemaVersion": {
+      "maximum": 1,
+      "minimum": 1,
+      "title": "Schemaversion",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "contractVersion",
+    "id",
+    "revision",
+    "basePopulation",
+    "birthAllowance",
+    "ceiling"
+  ],
+  "title": "PopulationConfig",
+  "type": "object"
+}

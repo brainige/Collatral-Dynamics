@@ -1,0 +1,436 @@
+{
+  "$defs": {
+    "IdentityRevision": {
+      "additionalProperties": false,
+      "properties": {
+        "geneticsRef": {
+          "format": "uuid",
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          },
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Geneticsref",
+          "type": "string"
+        },
+        "recordedAt": {
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$",
+          "title": "Recordedat",
+          "type": "string"
+        },
+        "revision": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Revision",
+          "type": "integer"
+        },
+        "traitsVersion": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "title": "Traitsversion",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "revision",
+        "traitsVersion",
+        "geneticsRef",
+        "recordedAt"
+      ],
+      "title": "IdentityRevision",
+      "type": "object"
+    },
+    "ImmutableTuple_Annotated_str__StringConstraints__": {
+      "items": {
+        "maxLength": 100000,
+        "minLength": 1,
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "ImmutableTuple_InventoryItem_": {
+      "items": {
+        "$ref": "#/$defs/InventoryItem"
+      },
+      "type": "array"
+    },
+    "InventoryItem": {
+      "additionalProperties": false,
+      "properties": {
+        "itemId": {
+          "format": "uuid",
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          },
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Itemid",
+          "type": "string"
+        },
+        "quantity": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Quantity",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "itemId",
+        "quantity"
+      ],
+      "title": "InventoryItem",
+      "type": "object"
+    },
+    "LifeStage": {
+      "enum": [
+        "INFANT",
+        "CHILD",
+        "ADOLESCENT",
+        "ADULT",
+        "OLDER_ADULT"
+      ],
+      "title": "LifeStage",
+      "type": "string"
+    },
+    "LifeStatus": {
+      "enum": [
+        "ALIVE",
+        "DEAD",
+        "REMOVED_BY_USER"
+      ],
+      "title": "LifeStatus",
+      "type": "string"
+    },
+    "Mood": {
+      "additionalProperties": false,
+      "properties": {
+        "energy": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Energy",
+          "type": "integer"
+        },
+        "valence": {
+          "maximum": 100,
+          "minimum": -100,
+          "title": "Valence",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "valence",
+        "energy"
+      ],
+      "title": "Mood",
+      "type": "object"
+    },
+    "NonEmptyImmutableTuple_IdentityRevision_": {
+      "items": {
+        "$ref": "#/$defs/IdentityRevision"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "PrivacyClass": {
+      "enum": [
+        "STANDARD",
+        "PRIVATE_SOURCE",
+        "PRIVATE_DERIVED"
+      ],
+      "title": "PrivacyClass",
+      "type": "string"
+    },
+    "TrustSource": {
+      "enum": [
+        "USER",
+        "MODEL",
+        "WEB",
+        "ENGINE",
+        "IMPORT"
+      ],
+      "title": "TrustSource",
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "properties": {
+        "needs": {
+          "additionalProperties": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9_]{0,99}$"
+          }
+        },
+        "relationships": {
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$": {
+              "maximum": 100,
+              "minimum": -100,
+              "type": "integer"
+            }
+          },
+          "propertyNames": {
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            }
+          }
+        },
+        "traits": {
+          "additionalProperties": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "propertyNames": {
+            "pattern": "^[A-Z][A-Z0-9_]{0,99}$"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lifeStatus": {
+            "const": "DEAD"
+          }
+        },
+        "required": [
+          "lifeStatus"
+        ]
+      },
+      "then": {
+        "properties": {
+          "deathSimTimeUs": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "deathSimTimeUs"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lifeStatus": {
+            "enum": [
+              "ALIVE",
+              "REMOVED_BY_USER"
+            ]
+          }
+        },
+        "required": [
+          "lifeStatus"
+        ]
+      },
+      "then": {
+        "properties": {
+          "deathSimTimeUs": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  ],
+  "properties": {
+    "birthSimTimeUs": {
+      "format": "int64",
+      "pattern": "^(?:(?:(?:0|[1-9][0-9]{0,17})|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6][0-9]{0}|9223372036854775807)|-(?:(?:[1-9][0-9]{0,17})|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-7][0-9]{0}|9223372036854775808))$",
+      "title": "Birthsimtimeus",
+      "type": "string"
+    },
+    "contractVersion": {
+      "pattern": "^1\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(?:\\.(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$",
+      "title": "Contractversion",
+      "type": "string"
+    },
+    "deathSimTimeUs": {
+      "anyOf": [
+        {
+          "format": "int64",
+          "pattern": "^(?:(?:(?:0|[1-9][0-9]{0,17})|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6][0-9]{0}|9223372036854775807)|-(?:(?:[1-9][0-9]{0,17})|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-7][0-9]{0}|9223372036854775808))$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Deathsimtimeus"
+    },
+    "externalProfileRef": {
+      "format": "uuid",
+      "not": {
+        "const": "00000000-0000-0000-0000-000000000000"
+      },
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "title": "Externalprofileref",
+      "type": "string"
+    },
+    "geneticsRef": {
+      "format": "uuid",
+      "not": {
+        "const": "00000000-0000-0000-0000-000000000000"
+      },
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "title": "Geneticsref",
+      "type": "string"
+    },
+    "id": {
+      "format": "uuid",
+      "not": {
+        "const": "00000000-0000-0000-0000-000000000000"
+      },
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "title": "Id",
+      "type": "string"
+    },
+    "identityHistory": {
+      "$ref": "#/$defs/NonEmptyImmutableTuple_IdentityRevision_"
+    },
+    "identityVersion": {
+      "maximum": 9007199254740991,
+      "minimum": 1,
+      "title": "Identityversion",
+      "type": "integer"
+    },
+    "inventory": {
+      "$ref": "#/$defs/ImmutableTuple_InventoryItem_"
+    },
+    "lifeStage": {
+      "$ref": "#/$defs/LifeStage"
+    },
+    "lifeStatus": {
+      "$ref": "#/$defs/LifeStatus"
+    },
+    "memoryPackId": {
+      "format": "uuid",
+      "not": {
+        "const": "00000000-0000-0000-0000-000000000000"
+      },
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "title": "Memorypackid",
+      "type": "string"
+    },
+    "mood": {
+      "$ref": "#/$defs/Mood"
+    },
+    "needs": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "title": "Needs",
+      "type": "object"
+    },
+    "personId": {
+      "format": "uuid",
+      "not": {
+        "const": "00000000-0000-0000-0000-000000000000"
+      },
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "title": "Personid",
+      "type": "string"
+    },
+    "privacyClass": {
+      "$ref": "#/$defs/PrivacyClass"
+    },
+    "relationships": {
+      "patternProperties": {
+        "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$": {
+          "type": "integer"
+        }
+      },
+      "propertyNames": {
+        "format": "uuid",
+        "not": {
+          "const": "00000000-0000-0000-0000-000000000000"
+        }
+      },
+      "title": "Relationships",
+      "type": "object"
+    },
+    "revision": {
+      "maximum": 9007199254740991,
+      "minimum": 0,
+      "title": "Revision",
+      "type": "integer"
+    },
+    "routine": {
+      "$ref": "#/$defs/ImmutableTuple_Annotated_str__StringConstraints__"
+    },
+    "schemaVersion": {
+      "maximum": 1,
+      "minimum": 1,
+      "title": "Schemaversion",
+      "type": "integer"
+    },
+    "traitSetRef": {
+      "format": "uuid",
+      "not": {
+        "const": "00000000-0000-0000-0000-000000000000"
+      },
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "title": "Traitsetref",
+      "type": "string"
+    },
+    "traits": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "title": "Traits",
+      "type": "object"
+    },
+    "traitsVersion": {
+      "maximum": 9007199254740991,
+      "minimum": 1,
+      "title": "Traitsversion",
+      "type": "integer"
+    },
+    "trustSource": {
+      "$ref": "#/$defs/TrustSource"
+    },
+    "worldId": {
+      "format": "uuid",
+      "not": {
+        "const": "00000000-0000-0000-0000-000000000000"
+      },
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "title": "Worldid",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "contractVersion",
+    "id",
+    "revision",
+    "privacyClass",
+    "trustSource",
+    "personId",
+    "worldId",
+    "lifeStatus",
+    "birthSimTimeUs",
+    "identityVersion",
+    "geneticsRef",
+    "traitSetRef",
+    "externalProfileRef",
+    "memoryPackId",
+    "traits",
+    "traitsVersion",
+    "mood",
+    "relationships",
+    "lifeStage",
+    "needs",
+    "routine",
+    "inventory",
+    "identityHistory"
+  ],
+  "title": "PersonState",
+  "type": "object"
+}

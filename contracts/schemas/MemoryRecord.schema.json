@@ -1,0 +1,267 @@
+{
+  "$defs": {
+    "ImmutableTuple_Annotated_str__AfterValidator__WithJsonSchema__": {
+      "items": {
+        "format": "uuid",
+        "not": {
+          "const": "00000000-0000-0000-0000-000000000000"
+        },
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "ImmutableTuple_MemoryObjectRef_": {
+      "items": {
+        "$ref": "#/$defs/MemoryObjectRef"
+      },
+      "type": "array"
+    },
+    "MemoryObjectKind": {
+      "enum": [
+        "PERSON",
+        "PLACE",
+        "ITEM",
+        "ORGANISATION",
+        "EVENT",
+        "OTHER"
+      ],
+      "title": "MemoryObjectKind",
+      "type": "string"
+    },
+    "MemoryObjectRef": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/MemoryObjectKind"
+        },
+        "referenceId": {
+          "format": "uuid",
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          },
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Referenceid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "referenceId"
+      ],
+      "title": "MemoryObjectRef",
+      "type": "object"
+    },
+    "MemoryType": {
+      "enum": [
+        "EXPERIENCE",
+        "OBSERVATION",
+        "SECRET",
+        "RUMOUR",
+        "BELIEF",
+        "FEELING"
+      ],
+      "title": "MemoryType",
+      "type": "string"
+    },
+    "PrivacyClass": {
+      "enum": [
+        "STANDARD",
+        "PRIVATE_SOURCE",
+        "PRIVATE_DERIVED"
+      ],
+      "title": "PrivacyClass",
+      "type": "string"
+    },
+    "TrustSource": {
+      "enum": [
+        "USER",
+        "MODEL",
+        "WEB",
+        "ENGINE",
+        "IMPORT"
+      ],
+      "title": "TrustSource",
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "anyOf": [
+        {
+          "properties": {
+            "sourceExperienceEventIds": {
+              "minItems": 1
+            }
+          }
+        },
+        {
+          "properties": {
+            "sourceInformationEventIds": {
+              "minItems": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "properties": {
+    "content": {
+      "maxLength": 100000,
+      "minLength": 1,
+      "title": "Content",
+      "type": "string"
+    },
+    "contractVersion": {
+      "pattern": "^1\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(?:\\.(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$",
+      "title": "Contractversion",
+      "type": "string"
+    },
+    "createdAt": {
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$",
+      "title": "Createdat",
+      "type": "string"
+    },
+    "formedSimTimeUs": {
+      "format": "int64",
+      "pattern": "^(?:(?:(?:0|[1-9][0-9]{0,17})|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6][0-9]{0}|9223372036854775807)|-(?:(?:[1-9][0-9]{0,17})|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-7][0-9]{0}|9223372036854775808))$",
+      "title": "Formedsimtimeus",
+      "type": "string"
+    },
+    "id": {
+      "format": "uuid",
+      "not": {
+        "const": "00000000-0000-0000-0000-000000000000"
+      },
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "title": "Id",
+      "type": "string"
+    },
+    "importance": {
+      "maximum": 100,
+      "minimum": 0,
+      "title": "Importance",
+      "type": "integer"
+    },
+    "lastRecalledSimTimeUs": {
+      "anyOf": [
+        {
+          "format": "int64",
+          "pattern": "^(?:(?:(?:0|[1-9][0-9]{0,17})|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6][0-9]{0}|9223372036854775807)|-(?:(?:[1-9][0-9]{0,17})|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-7][0-9]{0}|9223372036854775808))$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Lastrecalledsimtimeus"
+    },
+    "memoryId": {
+      "format": "uuid",
+      "not": {
+        "const": "00000000-0000-0000-0000-000000000000"
+      },
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "title": "Memoryid",
+      "type": "string"
+    },
+    "memoryType": {
+      "$ref": "#/$defs/MemoryType"
+    },
+    "objectRefs": {
+      "$ref": "#/$defs/ImmutableTuple_MemoryObjectRef_"
+    },
+    "ownerPersonId": {
+      "format": "uuid",
+      "not": {
+        "const": "00000000-0000-0000-0000-000000000000"
+      },
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "title": "Ownerpersonid",
+      "type": "string"
+    },
+    "privacyClass": {
+      "$ref": "#/$defs/PrivacyClass"
+    },
+    "revision": {
+      "maximum": 9007199254740991,
+      "minimum": 0,
+      "title": "Revision",
+      "type": "integer"
+    },
+    "schemaVersion": {
+      "maximum": 1,
+      "minimum": 1,
+      "title": "Schemaversion",
+      "type": "integer"
+    },
+    "sensitivity": {
+      "maximum": 100,
+      "minimum": 0,
+      "title": "Sensitivity",
+      "type": "integer"
+    },
+    "sourceExperienceEventIds": {
+      "$ref": "#/$defs/ImmutableTuple_Annotated_str__AfterValidator__WithJsonSchema__"
+    },
+    "sourceInformationEventIds": {
+      "$ref": "#/$defs/ImmutableTuple_Annotated_str__AfterValidator__WithJsonSchema__"
+    },
+    "subjectPersonIds": {
+      "$ref": "#/$defs/ImmutableTuple_Annotated_str__AfterValidator__WithJsonSchema__"
+    },
+    "summary": {
+      "anyOf": [
+        {
+          "maxLength": 100000,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Summary"
+    },
+    "trustSource": {
+      "$ref": "#/$defs/TrustSource"
+    },
+    "worldId": {
+      "format": "uuid",
+      "not": {
+        "const": "00000000-0000-0000-0000-000000000000"
+      },
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "title": "Worldid",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "contractVersion",
+    "id",
+    "revision",
+    "privacyClass",
+    "trustSource",
+    "memoryId",
+    "ownerPersonId",
+    "worldId",
+    "sourceExperienceEventIds",
+    "sourceInformationEventIds",
+    "memoryType",
+    "content",
+    "subjectPersonIds",
+    "objectRefs",
+    "sensitivity",
+    "importance",
+    "formedSimTimeUs",
+    "createdAt"
+  ],
+  "title": "MemoryRecord",
+  "type": "object"
+}

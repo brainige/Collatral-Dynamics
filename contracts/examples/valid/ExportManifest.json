@@ -1,0 +1,29 @@
+{
+  "completePrivateApprovalId": null,
+  "containsModelCache": false,
+  "containsPrivateData": false,
+  "contractVersion": "1.0.0",
+  "createdAt": "2026-11-28T10:00:00Z",
+  "exportId": "00000000-0000-4000-8000-0000000003b6",
+  "formatVersion": 1,
+  "id": "00000000-0000-4000-8000-000000000001",
+  "includedArtifacts": [
+    {
+      "artifactId": "00000000-0000-4000-8000-0000000003b7",
+      "contentDigest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "privacyClass": "STANDARD",
+      "reviewedImportProjection": false,
+      "schemaVersion": 1,
+      "trustSource": "ENGINE"
+    }
+  ],
+  "matureContentAcknowledgementId": null,
+  "matureContentFilter": "EXCLUDE",
+  "mode": "SAFE",
+  "privacyClass": "STANDARD",
+  "revision": 0,
+  "runId": "00000000-0000-4000-8000-00000000000b",
+  "schemaVersion": 1,
+  "trustSource": "ENGINE",
+  "worldId": "00000000-0000-4000-8000-00000000000a"
+}

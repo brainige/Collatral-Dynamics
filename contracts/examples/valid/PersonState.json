@@ -1,0 +1,51 @@
+{
+  "birthSimTimeUs": "0",
+  "contractVersion": "1.0.0",
+  "deathSimTimeUs": null,
+  "externalProfileRef": "00000000-0000-4000-8000-000000000067",
+  "geneticsRef": "00000000-0000-4000-8000-000000000065",
+  "id": "00000000-0000-4000-8000-000000000001",
+  "identityHistory": [
+    {
+      "geneticsRef": "00000000-0000-4000-8000-000000000065",
+      "recordedAt": "2026-11-28T09:00:00Z",
+      "revision": 0,
+      "traitsVersion": 1
+    }
+  ],
+  "identityVersion": 1,
+  "inventory": [
+    {
+      "itemId": "00000000-0000-4000-8000-0000000000c8",
+      "quantity": 2
+    }
+  ],
+  "lifeStage": "ADULT",
+  "lifeStatus": "ALIVE",
+  "memoryPackId": "00000000-0000-4000-8000-000000000068",
+  "mood": {
+    "energy": 50,
+    "valence": 0
+  },
+  "needs": {
+    "hunger": 20
+  },
+  "personId": "00000000-0000-4000-8000-000000000064",
+  "privacyClass": "STANDARD",
+  "relationships": {
+    "00000000-0000-4000-8000-000000000065": 10
+  },
+  "revision": 0,
+  "routine": [
+    "breakfast",
+    "work"
+  ],
+  "schemaVersion": 1,
+  "traitSetRef": "00000000-0000-4000-8000-000000000066",
+  "traits": {
+    "OPENNESS": 70
+  },
+  "traitsVersion": 1,
+  "trustSource": "ENGINE",
+  "worldId": "00000000-0000-4000-8000-00000000000a"
+}

@@ -1,0 +1,27 @@
+{
+  "claimId": "00000000-0000-4000-8000-000000000258",
+  "contractVersion": "1.0.0",
+  "evidenceRefs": [
+    {
+      "accessedAt": "2026-11-28T10:00:00Z",
+      "contentHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "publisher": "Example publisher",
+      "region": "global",
+      "title": "Synthetic source",
+      "type": "WEB_SOURCE",
+      "url": "https://example.com/research/source"
+    }
+  ],
+  "id": "00000000-0000-4000-8000-000000000001",
+  "privacyClass": "STANDARD",
+  "revision": 0,
+  "schemaVersion": 1,
+  "sourceRunIds": [
+    "00000000-0000-4000-8000-00000000000b"
+  ],
+  "status": "SUPPORTED",
+  "text": "A synthetic supported claim.",
+  "trustSource": "MODEL",
+  "uncertaintyNote": null,
+  "unknownBoundaryField": null
+}

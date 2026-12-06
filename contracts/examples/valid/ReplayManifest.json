@@ -1,0 +1,96 @@
+{
+  "applicationVersion": "0.1.0",
+  "branchId": "00000000-0000-4000-8000-00000000000c",
+  "checkpointLineage": [
+    {
+      "branchId": "00000000-0000-4000-8000-00000000000c",
+      "checkpointId": "000000",
+      "contentDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "contractVersion": "1.0.0",
+      "createdAt": "2026-11-28T10:00:00Z",
+      "id": "00000000-0000-4000-8000-000000000001",
+      "kind": "DAY_GATE",
+      "privacyClass": "STANDARD",
+      "revision": 0,
+      "runId": "00000000-0000-4000-8000-00000000000b",
+      "schemaVersion": 1,
+      "sequence": "0",
+      "simTimeUs": "0",
+      "storageSizeBytes": 0,
+      "trustSource": "ENGINE",
+      "worldId": "00000000-0000-4000-8000-00000000000a"
+    }
+  ],
+  "contractVersion": "1.0.0",
+  "engineSeedArtifactId": "00000000-0000-4000-8000-0000000003c0",
+  "eventHeadDigest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "eventRandomContextArtifactIds": [
+    "00000000-0000-4000-8000-0000000003c1"
+  ],
+  "harnessVersion": "1.0.0",
+  "id": "00000000-0000-4000-8000-000000000001",
+  "lineageDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "logicalCallAttempts": [
+    {
+      "artifactId": "00000000-0000-4000-8000-0000000003c3",
+      "attempt": 0,
+      "callId": "00000000-0000-4000-8000-000000000384"
+    }
+  ],
+  "missingItems": [],
+  "moduleSetVersion": "1.0.0",
+  "privacyClass": "STANDARD",
+  "requiredArtifacts": [
+    {
+      "artifactId": "00000000-0000-4000-8000-0000000003c0",
+      "contentDigest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "hashMatches": true,
+      "kind": "ENGINE_SEED",
+      "present": true,
+      "schemaVersion": 1
+    },
+    {
+      "artifactId": "00000000-0000-4000-8000-0000000003c1",
+      "contentDigest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "hashMatches": true,
+      "kind": "EVENT_RANDOM_CONTEXT",
+      "present": true,
+      "schemaVersion": 1
+    },
+    {
+      "artifactId": "00000000-0000-4000-8000-0000000003c2",
+      "contentDigest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "hashMatches": true,
+      "kind": "TERMINAL_POLICY",
+      "present": true,
+      "schemaVersion": 1
+    },
+    {
+      "artifactId": "00000000-0000-4000-8000-0000000003c3",
+      "contentDigest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "hashMatches": true,
+      "kind": "CALL_ATTEMPT",
+      "present": true,
+      "schemaVersion": 1
+    },
+    {
+      "artifactId": "00000000-0000-4000-8000-000000000001",
+      "contentDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "hashMatches": true,
+      "kind": "CHECKPOINT",
+      "present": true,
+      "schemaVersion": 1
+    }
+  ],
+  "revision": 0,
+  "runId": "00000000-0000-4000-8000-00000000000b",
+  "schemaVersion": 1,
+  "sourceEpochMappings": [],
+  "status": "EXACT_AVAILABLE",
+  "terminalPolicyArtifactIds": [
+    "00000000-0000-4000-8000-0000000003c2"
+  ],
+  "trustSource": "ENGINE",
+  "worldEpoch": 0,
+  "worldId": "00000000-0000-4000-8000-00000000000a"
+}

@@ -1,0 +1,119 @@
+{
+  "$defs": {
+    "ImmutableTuple_WorldPackEvidenceRef_": {
+      "items": {
+        "$ref": "#/$defs/WorldPackEvidenceRef"
+      },
+      "type": "array"
+    },
+    "NonEmptyImmutableTuple_WorldPackEvidenceRef_": {
+      "items": {
+        "$ref": "#/$defs/WorldPackEvidenceRef"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "WorldPackEvidenceKind": {
+      "enum": [
+        "PERSON",
+        "EXPERIENCE",
+        "SECRET",
+        "RUMOUR",
+        "TRAIT",
+        "ROUTINE"
+      ],
+      "title": "WorldPackEvidenceKind",
+      "type": "string"
+    },
+    "WorldPackEvidenceRef": {
+      "additionalProperties": false,
+      "properties": {
+        "evidenceId": {
+          "format": "uuid",
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          },
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Evidenceid",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/WorldPackEvidenceKind"
+        },
+        "ownerPersonId": {
+          "format": "uuid",
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          },
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Ownerpersonid",
+          "type": "string"
+        },
+        "sourceEventId": {
+          "format": "uuid",
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          },
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Sourceeventid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "evidenceId",
+        "ownerPersonId",
+        "sourceEventId"
+      ],
+      "title": "WorldPackEvidenceRef",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "evidenceRefs": {
+      "$ref": "#/$defs/NonEmptyImmutableTuple_WorldPackEvidenceRef_"
+    },
+    "personId": {
+      "format": "uuid",
+      "not": {
+        "const": "00000000-0000-0000-0000-000000000000"
+      },
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "title": "Personid",
+      "type": "string"
+    },
+    "pressureEvidenceRefs": {
+      "$ref": "#/$defs/ImmutableTuple_WorldPackEvidenceRef_"
+    },
+    "reasonText": {
+      "maxLength": 100000,
+      "minLength": 1,
+      "title": "Reasontext",
+      "type": "string"
+    },
+    "uncertainty": {
+      "anyOf": [
+        {
+          "maxLength": 100000,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Uncertainty"
+    }
+  },
+  "required": [
+    "personId",
+    "reasonText",
+    "evidenceRefs",
+    "pressureEvidenceRefs"
+  ],
+  "title": "Because",
+  "type": "object"
+}

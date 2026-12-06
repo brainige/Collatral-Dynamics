@@ -59,10 +59,9 @@ credentials.yml
 **/*.spec.*
 **/*_test.*
 
-# Editor and agent workspaces
+# Editor workspaces
 .vscode/
 .idea/
-.claude/
 *.swp
 *.tmp
 *~
@@ -75,6 +74,7 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 .venv/
+.venv-python/
 venv/
 node_modules/
 dist/

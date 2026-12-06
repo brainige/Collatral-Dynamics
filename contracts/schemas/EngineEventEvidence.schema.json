@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "eventId": {
+      "format": "uuid",
+      "not": {
+        "const": "00000000-0000-0000-0000-000000000000"
+      },
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "title": "Eventid",
+      "type": "string"
+    },
+    "type": {
+      "const": "ENGINE_EVENT",
+      "title": "Type",
+      "type": "string"
+    },
+    "worldId": {
+      "format": "uuid",
+      "not": {
+        "const": "00000000-0000-0000-0000-000000000000"
+      },
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "title": "Worldid",
+      "type": "string"
+    }
+  },
+  "required": [
+    "type",
+    "worldId",
+    "eventId"
+  ],
+  "title": "EngineEventEvidence",
+  "type": "object"
+}

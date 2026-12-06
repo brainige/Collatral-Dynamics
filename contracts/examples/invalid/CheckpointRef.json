@@ -1,0 +1,19 @@
+{
+  "branchId": "00000000-0000-4000-8000-00000000000c",
+  "checkpointId": "000000",
+  "contentDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+  "contractVersion": "1.0.0",
+  "createdAt": "2026-11-28T10:00:00Z",
+  "id": "00000000-0000-4000-8000-000000000001",
+  "kind": "DAY_GATE",
+  "privacyClass": "STANDARD",
+  "revision": 0,
+  "runId": "00000000-0000-4000-8000-00000000000b",
+  "schemaVersion": 1,
+  "sequence": "0",
+  "simTimeUs": "0",
+  "storageSizeBytes": 0,
+  "trustSource": "ENGINE",
+  "unknownBoundaryField": null,
+  "worldId": "00000000-0000-4000-8000-00000000000a"
+}

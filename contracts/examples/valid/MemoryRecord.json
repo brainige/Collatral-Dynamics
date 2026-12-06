@@ -1,0 +1,32 @@
+{
+  "content": "A synthetic event occurred.",
+  "contractVersion": "1.0.0",
+  "createdAt": "2026-11-28T10:00:00Z",
+  "formedSimTimeUs": "0",
+  "id": "00000000-0000-4000-8000-000000000001",
+  "importance": 60,
+  "lastRecalledSimTimeUs": "0",
+  "memoryId": "00000000-0000-4000-8000-0000000001f4",
+  "memoryType": "EXPERIENCE",
+  "objectRefs": [
+    {
+      "kind": "EVENT",
+      "referenceId": "00000000-0000-4000-8000-0000000003e8"
+    }
+  ],
+  "ownerPersonId": "00000000-0000-4000-8000-000000000064",
+  "privacyClass": "STANDARD",
+  "revision": 0,
+  "schemaVersion": 1,
+  "sensitivity": 90,
+  "sourceExperienceEventIds": [
+    "00000000-0000-4000-8000-0000000003e8"
+  ],
+  "sourceInformationEventIds": [],
+  "subjectPersonIds": [
+    "00000000-0000-4000-8000-000000000064"
+  ],
+  "summary": "Synthetic event summary.",
+  "trustSource": "ENGINE",
+  "worldId": "00000000-0000-4000-8000-00000000000a"
+}

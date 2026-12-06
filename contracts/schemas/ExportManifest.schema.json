@@ -1,0 +1,418 @@
+{
+  "$defs": {
+    "ExportArtifact": {
+      "additionalProperties": false,
+      "properties": {
+        "artifactId": {
+          "format": "uuid",
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          },
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Artifactid",
+          "type": "string"
+        },
+        "contentDigest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Contentdigest",
+          "type": "string"
+        },
+        "privacyClass": {
+          "$ref": "#/$defs/PrivacyClass"
+        },
+        "reviewedImportProjection": {
+          "default": false,
+          "title": "Reviewedimportprojection",
+          "type": "boolean"
+        },
+        "schemaVersion": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "title": "Schemaversion",
+          "type": "integer"
+        },
+        "trustSource": {
+          "$ref": "#/$defs/TrustSource"
+        }
+      },
+      "required": [
+        "artifactId",
+        "contentDigest",
+        "schemaVersion",
+        "privacyClass",
+        "trustSource"
+      ],
+      "title": "ExportArtifact",
+      "type": "object"
+    },
+    "ExportMode": {
+      "enum": [
+        "SAFE",
+        "COMPLETE_PRIVATE"
+      ],
+      "title": "ExportMode",
+      "type": "string"
+    },
+    "ImmutableTuple_ExportArtifact_": {
+      "items": {
+        "$ref": "#/$defs/ExportArtifact"
+      },
+      "type": "array"
+    },
+    "MatureContentFilter": {
+      "enum": [
+        "EXCLUDE",
+        "INCLUDE_WITH_ACKNOWLEDGEMENT"
+      ],
+      "title": "MatureContentFilter",
+      "type": "string"
+    },
+    "PrivacyClass": {
+      "enum": [
+        "STANDARD",
+        "PRIVATE_SOURCE",
+        "PRIVATE_DERIVED"
+      ],
+      "title": "PrivacyClass",
+      "type": "string"
+    },
+    "TrustSource": {
+      "enum": [
+        "USER",
+        "MODEL",
+        "WEB",
+        "ENGINE",
+        "IMPORT"
+      ],
+      "title": "TrustSource",
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "containsPrivateData": {
+            "const": true
+          }
+        },
+        "required": [
+          "containsPrivateData"
+        ]
+      },
+      "then": {
+        "properties": {
+          "includedArtifacts": {
+            "contains": {
+              "properties": {
+                "privacyClass": {
+                  "enum": [
+                    "PRIVATE_SOURCE",
+                    "PRIVATE_DERIVED"
+                  ]
+                }
+              },
+              "required": [
+                "privacyClass"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "containsPrivateData": {
+            "const": false
+          }
+        },
+        "required": [
+          "containsPrivateData"
+        ]
+      },
+      "then": {
+        "properties": {
+          "includedArtifacts": {
+            "items": {
+              "properties": {
+                "privacyClass": {
+                  "const": "STANDARD"
+                }
+              },
+              "required": [
+                "privacyClass"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "mode": {
+            "const": "SAFE"
+          }
+        },
+        "required": [
+          "mode"
+        ]
+      },
+      "then": {
+        "properties": {
+          "completePrivateApprovalId": {
+            "type": "null"
+          },
+          "includedArtifacts": {
+            "items": {
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "trustSource": {
+                        "const": "IMPORT"
+                      }
+                    },
+                    "required": [
+                      "trustSource"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "reviewedImportProjection": {
+                        "const": true
+                      }
+                    },
+                    "required": [
+                      "reviewedImportProjection"
+                    ]
+                  }
+                }
+              ],
+              "properties": {
+                "privacyClass": {
+                  "const": "STANDARD"
+                }
+              },
+              "required": [
+                "privacyClass"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "mode": {
+            "const": "COMPLETE_PRIVATE"
+          }
+        },
+        "required": [
+          "mode"
+        ]
+      },
+      "then": {
+        "properties": {
+          "completePrivateApprovalId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "completePrivateApprovalId"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "matureContentFilter": {
+            "const": "INCLUDE_WITH_ACKNOWLEDGEMENT"
+          }
+        },
+        "required": [
+          "matureContentFilter"
+        ]
+      },
+      "then": {
+        "properties": {
+          "matureContentAcknowledgementId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "matureContentAcknowledgementId"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "matureContentFilter": {
+            "const": "EXCLUDE"
+          }
+        },
+        "required": [
+          "matureContentFilter"
+        ]
+      },
+      "then": {
+        "properties": {
+          "matureContentAcknowledgementId": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  ],
+  "properties": {
+    "completePrivateApprovalId": {
+      "anyOf": [
+        {
+          "format": "uuid",
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          },
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Completeprivateapprovalid"
+    },
+    "containsModelCache": {
+      "title": "Containsmodelcache",
+      "type": "boolean"
+    },
+    "containsPrivateData": {
+      "title": "Containsprivatedata",
+      "type": "boolean"
+    },
+    "contractVersion": {
+      "pattern": "^1\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(?:\\.(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$",
+      "title": "Contractversion",
+      "type": "string"
+    },
+    "createdAt": {
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$",
+      "title": "Createdat",
+      "type": "string"
+    },
+    "exportId": {
+      "format": "uuid",
+      "not": {
+        "const": "00000000-0000-0000-0000-000000000000"
+      },
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "title": "Exportid",
+      "type": "string"
+    },
+    "formatVersion": {
+      "maximum": 9007199254740991,
+      "minimum": 1,
+      "title": "Formatversion",
+      "type": "integer"
+    },
+    "id": {
+      "format": "uuid",
+      "not": {
+        "const": "00000000-0000-0000-0000-000000000000"
+      },
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "title": "Id",
+      "type": "string"
+    },
+    "includedArtifacts": {
+      "$ref": "#/$defs/ImmutableTuple_ExportArtifact_"
+    },
+    "matureContentAcknowledgementId": {
+      "anyOf": [
+        {
+          "format": "uuid",
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          },
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Maturecontentacknowledgementid"
+    },
+    "matureContentFilter": {
+      "$ref": "#/$defs/MatureContentFilter"
+    },
+    "mode": {
+      "$ref": "#/$defs/ExportMode"
+    },
+    "privacyClass": {
+      "$ref": "#/$defs/PrivacyClass"
+    },
+    "revision": {
+      "maximum": 9007199254740991,
+      "minimum": 0,
+      "title": "Revision",
+      "type": "integer"
+    },
+    "runId": {
+      "format": "uuid",
+      "not": {
+        "const": "00000000-0000-0000-0000-000000000000"
+      },
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "title": "Runid",
+      "type": "string"
+    },
+    "schemaVersion": {
+      "maximum": 1,
+      "minimum": 1,
+      "title": "Schemaversion",
+      "type": "integer"
+    },
+    "trustSource": {
+      "$ref": "#/$defs/TrustSource"
+    },
+    "worldId": {
+      "format": "uuid",
+      "not": {
+        "const": "00000000-0000-0000-0000-000000000000"
+      },
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "title": "Worldid",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "contractVersion",
+    "id",
+    "revision",
+    "privacyClass",
+    "trustSource",
+    "exportId",
+    "worldId",
+    "runId",
+    "createdAt",
+    "formatVersion",
+    "mode",
+    "includedArtifacts",
+    "containsPrivateData",
+    "containsModelCache",
+    "matureContentFilter"
+  ],
+  "title": "ExportManifest",
+  "type": "object"
+}

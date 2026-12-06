@@ -1,0 +1,15 @@
+{
+  "branchId": null,
+  "checkpointDigest": null,
+  "contractVersion": "1.0.0",
+  "id": "00000000-0000-4000-8000-000000000001",
+  "idempotencyKey": "00000000-0000-4000-8000-000000000398",
+  "mode": "LATEST",
+  "privacyClass": "STANDARD",
+  "requestedAt": "2026-11-28T10:00:00Z",
+  "revision": 0,
+  "runId": "00000000-0000-4000-8000-00000000000b",
+  "schemaVersion": 1,
+  "trustSource": "ENGINE",
+  "worldId": "00000000-0000-4000-8000-00000000000a"
+}

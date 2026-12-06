@@ -1,0 +1,44 @@
+{
+  "applicationVersion": "0.1.0",
+  "attempt": 0,
+  "callId": "00000000-0000-4000-8000-000000000384",
+  "completedAt": "2026-11-28T10:00:01Z",
+  "contractVersion": "1.0.0",
+  "durationMs": 1000,
+  "harnessVersion": "1.0.0",
+  "id": "00000000-0000-4000-8000-000000000001",
+  "idempotencyKey": "00000000-0000-4000-8000-000000000386",
+  "model": "synthetic-model",
+  "parameters": {
+    "temperature": 0
+  },
+  "parentCallId": null,
+  "parsedResponse": {
+    "status": "SYNTHETIC"
+  },
+  "privacyClass": "STANDARD",
+  "provider": "example",
+  "providerErrorClass": null,
+  "rawResponse": {
+    "choices": []
+  },
+  "requestMessages": [
+    {
+      "content": "Synthetic request",
+      "role": "USER"
+    }
+  ],
+  "revision": 0,
+  "runId": "00000000-0000-4000-8000-00000000000b",
+  "schemaVersion": 1,
+  "slotId": 1,
+  "startedAt": "2026-11-28T10:00:00Z",
+  "status": "ACCEPTED",
+  "trustSource": "MODEL",
+  "usage": {
+    "completionTokens": 5,
+    "promptTokens": 10,
+    "totalTokens": 15
+  },
+  "validationErrors": []
+}

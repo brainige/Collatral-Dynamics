@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "newBasePopulation": {
+            "maximum": 50,
+            "minimum": 1
+          }
+        },
+        "required": [
+          "newBasePopulation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "newBirthAllowance": {
+            "const": 5
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "newBasePopulation": {
+            "maximum": 100,
+            "minimum": 51
+          }
+        },
+        "required": [
+          "newBasePopulation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "newBirthAllowance": {
+            "const": 10
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "newBasePopulation": {
+            "minimum": 101
+          }
+        },
+        "required": [
+          "newBasePopulation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "newBirthAllowance": {
+            "const": 20
+          }
+        }
+      }
+    }
+  ],
+  "properties": {
+    "newBasePopulation": {
+      "maximum": 9007199254740971,
+      "minimum": 1,
+      "title": "Newbasepopulation",
+      "type": "integer"
+    },
+    "newBirthAllowance": {
+      "maximum": 20,
+      "minimum": 5,
+      "title": "Newbirthallowance",
+      "type": "integer"
+    },
+    "newCeiling": {
+      "maximum": 9007199254740991,
+      "minimum": 6,
+      "title": "Newceiling",
+      "type": "integer"
+    },
+    "oldBasePopulation": {
+      "maximum": 9007199254740971,
+      "minimum": 1,
+      "title": "Oldbasepopulation",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "oldBasePopulation",
+    "newBasePopulation",
+    "newBirthAllowance",
+    "newCeiling"
+  ],
+  "title": "PopulationBaseChanged",
+  "type": "object"
+}

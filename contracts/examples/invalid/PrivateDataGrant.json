@@ -1,0 +1,16 @@
+{
+  "allowDerivedContent": true,
+  "contractVersion": "1.0.0",
+  "grantId": "00000000-0000-4000-8000-0000000002bc",
+  "grantedAt": "2026-11-28T10:00:00Z",
+  "id": "00000000-0000-4000-8000-000000000001",
+  "privacyClass": "PRIVATE_SOURCE",
+  "revision": 0,
+  "revokedAt": null,
+  "runId": "00000000-0000-4000-8000-00000000000b",
+  "schemaVersion": 1,
+  "settingsVersion": 1,
+  "sourceAttachmentId": "00000000-0000-4000-8000-00000000012c",
+  "trustSource": "USER",
+  "unknownBoundaryField": null
+}

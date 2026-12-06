@@ -1,0 +1,17 @@
+{
+  "completedAt": "2026-11-28T10:00:01Z",
+  "contractVersion": "1.0.0",
+  "correlationId": "00000000-0000-4000-8000-00000000038f",
+  "errorCode": null,
+  "failedInvariant": null,
+  "id": "00000000-0000-4000-8000-000000000001",
+  "privacyClass": "STANDARD",
+  "resultingEventIds": [
+    "00000000-0000-4000-8000-0000000003e8"
+  ],
+  "revision": 0,
+  "schemaVersion": 1,
+  "status": "APPLIED",
+  "toolCallId": "00000000-0000-4000-8000-00000000038e",
+  "trustSource": "ENGINE"
+}

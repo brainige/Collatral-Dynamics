@@ -11,7 +11,12 @@ from pydantic import ValidationError
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from backend.security.audit import SecurityAudit
-from backend.security.headers import ResponseSpec, build_error_response, build_response
+from backend.security.headers import (
+    ResponseSpec,
+    build_error_response,
+    build_response,
+    is_safe_session_cookie,
+)
 from contracts.api.errors import ApiErrorResponse
 
 
@@ -115,13 +120,15 @@ class RequestLimits:
             if not message.get("more_body", False):
                 return b"".join(chunks)
 
-    async def _send_rejection(self, send: Send, rejection: RequestRejection, method: str) -> None:
+    async def _send_rejection(self, send: Send, rejection: RequestRejection, _method: str) -> None:
         self.audit.record(
             "REQUEST_REJECTED",
             code=rejection.code,
             status=rejection.status,
         )
-        response = build_error_response(rejection.status, rejection.code, method=method)
+        # Keep the internal body so the outer boundary can preserve its code;
+        # only that outer boundary removes response bodies for HEAD requests.
+        response = build_error_response(rejection.status, rejection.code, method="GET")
         await send(
             {
                 "type": "http.response.start",
@@ -202,7 +209,12 @@ def _normalise_response(
     body: bytes,
     method: str,
 ) -> ResponseSpec:
+    cookies = [value for name, value in headers if name.lower() == b"set-cookie"]
+    if len(cookies) > 1 or (cookies and not is_safe_session_cookie(cookies[0])):
+        raise ResponseProtocolError("Response supplied an unsafe cookie")
     if status >= 400:
+        if cookies:
+            raise ResponseProtocolError("Error responses cannot set cookies")
         try:
             payload = ApiErrorResponse.model_validate_json(body)
             if payload.error.details:
@@ -211,7 +223,13 @@ def _normalise_response(
         except ValidationError, ValueError, TypeError:
             code = _ERROR_CODES.get(status, "REQUEST_REJECTED")
         return build_error_response(status, code, method=method)
-    return build_response(status, body, content_type=_content_type(headers), method=method)
+    return build_response(
+        status,
+        body,
+        content_type=_content_type(headers),
+        method=method,
+        set_cookie=cookies[0] if cookies else None,
+    )
 
 
 class ResponseBoundary:

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass
 from http import HTTPStatus
 
@@ -14,6 +15,43 @@ _CSP = (
     b"img-src 'self' data:; font-src 'self'; connect-src 'self'; "
     b"object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
 )
+SESSION_COOKIE_NAME = "__Host-collatral_session"
+_SESSION_COOKIE = re.compile(
+    rf"{SESSION_COOKIE_NAME}=[A-Za-z0-9_-]{{43}}; Path=/; HttpOnly; Secure; "
+    r"SameSite=Strict; Max-Age=([0-9]{1,5})"
+)
+
+
+def build_session_cookie(session_id: str, max_age: int) -> bytes:
+    """Build the one cookie that may cross the response boundary."""
+    if (
+        re.fullmatch(r"[A-Za-z0-9_-]{43}", session_id) is None
+        or isinstance(max_age, bool)
+        or not isinstance(max_age, int)
+        or not 1 <= max_age <= 43_200
+    ):
+        raise ValueError("Invalid local session cookie")
+    return (
+        f"{SESSION_COOKIE_NAME}={session_id}; Path=/; HttpOnly; Secure; "
+        f"SameSite=Strict; Max-Age={max_age}"
+    ).encode("ascii")
+
+
+def clear_session_cookie() -> bytes:
+    return (f"{SESSION_COOKIE_NAME}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0").encode(
+        "ascii"
+    )
+
+
+def is_safe_session_cookie(value: bytes) -> bool:
+    try:
+        text = value.decode("ascii")
+    except UnicodeDecodeError:
+        return False
+    if value == clear_session_cookie():
+        return True
+    match = _SESSION_COOKIE.fullmatch(text)
+    return match is not None and 1 <= int(match.group(1)) <= 43_200
 
 
 @dataclass(frozen=True)
@@ -56,6 +94,7 @@ def build_response(
     *,
     content_type: bytes = b"application/json",
     method: str = "GET",
+    set_cookie: bytes | None = None,
 ) -> ResponseSpec:
     """Build a finite response with an actual byte length."""
     if not 200 <= status <= 599 or status in {204, 304}:
@@ -64,13 +103,17 @@ def build_response(
         raise TypeError("Response body must be bytes")
     if not content_type or any(value < 32 or value > 126 for value in content_type):
         raise ValueError("Unsafe response content type")
-    headers = (
+    headers = [
         *security_headers(),
         (b"content-type", content_type),
         (b"content-length", str(len(body)).encode("ascii")),
         (b"connection", b"close"),
-    )
-    return ResponseSpec(status, headers, b"" if method == "HEAD" else body)
+    ]
+    if set_cookie is not None:
+        if not is_safe_session_cookie(set_cookie):
+            raise ValueError("Unsafe session cookie")
+        headers.append((b"set-cookie", set_cookie))
+    return ResponseSpec(status, tuple(headers), b"" if method == "HEAD" else body)
 
 
 def encode_http_response(response: ResponseSpec) -> bytes:

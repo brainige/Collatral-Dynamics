@@ -10,6 +10,7 @@ from types import MappingProxyType
 from typing import Any
 
 _SAFE_CODE = re.compile(r"^[A-Z][A-Z0-9_]{0,63}$")
+_SAFE_METHOD = re.compile(r"^[A-Z][A-Z0-9_-]{0,63}$")
 _MAX_AUDIT_RECORDS = 10_000
 _MAX_NUMBER = 1_000_000_000
 
@@ -47,12 +48,13 @@ class SecurityAudit:
         text_values = {
             "event_name": event_name,
             "code": code,
-            "method": method,
             "route_id": route_id,
         }
         for value in text_values.values():
             if value is not None and _SAFE_CODE.fullmatch(value) is None:
                 raise ValueError("Audit text must be a stable uppercase code")
+        if method is not None and _SAFE_METHOD.fullmatch(method) is None:
+            raise ValueError("Audit method must be an uppercase HTTP token")
         if status is not None and (
             isinstance(status, bool) or not isinstance(status, int) or not 100 <= status <= 599
         ):

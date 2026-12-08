@@ -6,7 +6,9 @@ readme = "README.md"
 requires-python = "==3.14.10.*"
 license = "AGPL-3.0-only"
 dependencies = [
+    "fastapi==0.165.0",
     "pydantic==2.14.4",
+    "uvicorn==0.55.0",
 ]
 
 [dependency-groups]
@@ -22,8 +24,11 @@ dev = [
 package = false
 
 [tool.pytest.ini_options]
-testpaths = ["../local-tests/contracts"]
-addopts = "-ra --strict-config --strict-markers"
+testpaths = [
+    "../local-tests/contracts",
+    "../local-tests/platform-security",
+]
+addopts = "-ra --strict-config --strict-markers -p no:cacheprovider"
 cache_dir = "../local-tests/.pytest_cache"
 
 [tool.hypothesis]
@@ -38,6 +43,9 @@ extend-exclude = ["contracts/schemas", "contracts/examples"]
 
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F", "I", "UP", "B", "C4", "SIM", "RET", "ARG", "S", "DTZ", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"../local-tests/**/*.py" = ["ARG001", "S101", "S104"]
 
 [tool.ruff.format]
 quote-style = "double"

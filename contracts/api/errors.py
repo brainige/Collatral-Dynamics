@@ -7,6 +7,10 @@ _GENERIC_ERROR_MESSAGE = "The operation could not be completed."
 _ERROR_MESSAGES = {"REPLAY_INCOMPLETE": "Exact replay is incomplete."}
 
 
+def error_message_for_code(code: str) -> str:
+    return _ERROR_MESSAGES.get(code, _GENERIC_ERROR_MESSAGE)
+
+
 class ApiError(ContractModel):
     code: MachineCode
     message: NonEmptyText
@@ -20,7 +24,7 @@ class ApiError(ContractModel):
 
     @model_validator(mode="after")
     def fixed_safe_message(self):
-        expected = _ERROR_MESSAGES.get(self.code, _GENERIC_ERROR_MESSAGE)
+        expected = error_message_for_code(self.code)
         if self.message != expected:
             raise ValueError("API error messages must use the fixed safe text for their code")
         return self

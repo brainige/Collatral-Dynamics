@@ -1,0 +1,84 @@
+"""Safe response envelopes, security headers, and raw HTTP encoding."""
+
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass
+from http import HTTPStatus
+
+from contracts.api.errors import ApiErrorResponse, error_message_for_code
+
+_CRLF = bytes.fromhex("0d0a")
+_CSP = (
+    b"default-src 'self'; script-src 'self'; style-src 'self'; "
+    b"img-src 'self' data:; font-src 'self'; connect-src 'self'; "
+    b"object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+)
+
+
+@dataclass(frozen=True)
+class ResponseSpec:
+    status: int
+    headers: tuple[tuple[bytes, bytes], ...]
+    body: bytes
+
+
+def security_headers() -> tuple[tuple[bytes, bytes], ...]:
+    """Return the mandatory response headers without Content-Length."""
+    return (
+        (b"content-security-policy", _CSP),
+        (b"x-content-type-options", b"nosniff"),
+        (b"referrer-policy", b"no-referrer"),
+        (b"cross-origin-resource-policy", b"same-origin"),
+        (b"cache-control", b"no-store"),
+        (b"permissions-policy", b"camera=(), microphone=(), geolocation=()"),
+    )
+
+
+def build_error_response(status: int, code: str, *, method: str = "GET") -> ResponseSpec:
+    """Build a fixed ApiErrorResponse with empty details."""
+    payload = ApiErrorResponse.model_validate(
+        {
+            "error": {
+                "code": code,
+                "message": error_message_for_code(code),
+                "details": {},
+            }
+        }
+    )
+    body = json.dumps(payload.model_dump(mode="json"), separators=(",", ":")).encode("utf-8")
+    return build_response(status, body, method=method)
+
+
+def build_response(
+    status: int,
+    body: bytes,
+    *,
+    content_type: bytes = b"application/json",
+    method: str = "GET",
+) -> ResponseSpec:
+    """Build a finite response with an actual byte length."""
+    if not 200 <= status <= 599 or status in {204, 304}:
+        raise ValueError("Unsupported response status for this transport policy")
+    if not isinstance(body, bytes):
+        raise TypeError("Response body must be bytes")
+    if not content_type or any(value < 32 or value > 126 for value in content_type):
+        raise ValueError("Unsafe response content type")
+    headers = (
+        *security_headers(),
+        (b"content-type", content_type),
+        (b"content-length", str(len(body)).encode("ascii")),
+        (b"connection", b"close"),
+    )
+    return ResponseSpec(status, headers, b"" if method == "HEAD" else body)
+
+
+def encode_http_response(response: ResponseSpec) -> bytes:
+    """Encode one HTTP/1.1 response for a protocol-level terminal response."""
+    try:
+        reason = HTTPStatus(response.status).phrase.encode("ascii")
+    except ValueError:
+        reason = b"Error"
+    lines = [b"HTTP/1.1 " + str(response.status).encode("ascii") + b" " + reason]
+    lines.extend(name + b": " + value for name, value in response.headers)
+    return _CRLF.join(lines) + _CRLF + _CRLF + response.body

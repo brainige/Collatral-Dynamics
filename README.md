@@ -2,7 +2,7 @@
 
 Collatral Dynamics is a local-first simulation engine for studying ideas and running living fictional worlds. I'm building it for people who want to test decisions, examine social behaviour, or enter a story as one character.
 
-> **Status:** Pre-coding. There is no runnable application, screenshot, or release yet.
+> **Status:** I'm building the backend. Shared contracts and localhost security slices exist, but there's no runnable end-user app, frontend, or release yet.
 
 ## Contents
 
@@ -29,15 +29,15 @@ The interface will use original top-down pixel art. The camera will follow your 
 
 ## Tech stack
 
-I haven't installed or finalised any application dependencies. I have used only Git for the current repository setup.
+The current backend uses Python 3.14.10, Pydantic 2.14.4, FastAPI 0.165.0, Uvicorn 0.55.0, and websockets 17.4. `pyproject.toml` and `uv.lock` pin the runtime and local verification tools.
 
-I'll list exact runtime and framework versions before the first working build. I won't guess prerequisites for this README.
+Local checks use pytest 9.2.0, Hypothesis 6.170.17, jsonschema 4.26.0, Ruff 0.17.6, and pip-audit 2.10.1.
 
 ## Installation and usage
 
-Installation is not available yet. I haven't built the application, so there's nothing to run.
+End-user installation is not available yet. The simulation modes and frontend are not built, so there's no app to run.
 
-I'll add setup and usage commands after testing them from a fresh clone on Windows.
+I haven't tested setup from a fresh clone on Windows. I won't publish installation commands until those exact steps pass.
 
 ## Configuration
 
@@ -49,35 +49,54 @@ To configure a provider:
 2. Fill in only the slots you use.
 3. Keep `.env` out of Git. Never paste API keys into an issue.
 
-A configured cloud slot permits automatic provider requests. Provider quotas may still be shared across keys.
+The template is for planned provider integration. The current backend has no provider client and makes no provider requests. When provider support arrives, a configured cloud slot will permit automatic provider requests. Provider quotas may still be shared across keys.
 
 ## Project structure
 
 ```text
-├──.editorconfig
-├──.env.example
-├──.gitattributes
-├──.gitignore
-├──.github/
-│ └── ISSUE_TEMPLATE/
+├── backend/
+│   └── security/       Loopback transport and security boundaries
+├── contracts/          Shared models, schemas, examples, and API contracts
+├── tests/
+│   ├── contracts/      Contract tests and example-generation helpers
+│   └── platform-security/
+│                       Security tests and local acceptance helpers
+├── .github/
+│   └── ISSUE_TEMPLATE/
+├── .editorconfig
+├── .env.example
+├── .gitattributes
+├── .gitignore
 ├── CHANGELOG.md
 ├── CODE_OF_CONDUCT.md
 ├── LICENSE
 ├── README.md
-└── SECURITY.md
+├── SECURITY.md
+├── pyproject.toml
+└── uv.lock
 ```
 
-`.gitattributes` keeps Git line endings and binary-file handling consistent. `.editorconfig` gives editors shared indentation and encoding rules. Neither file affects how the future app runs.
+I've built contracts and security foundations in the backend, but not the simulation engine. Test sources live in `tests/`. Generated test output and caches stay outside the repository. `.gitattributes` and `.editorconfig` keep file handling consistent.
 
 ## Testing
 
-I don't publish a public test suite. I keep test files local by choice. Worlds and saves stay out of Git. Checkpoints and caches stay out too. Keep exports and personal files outside the repository.
+I've included the contract and platform-security tests in this repository. Worlds, saves, checkpoints, caches, exports, test output, and personal files stay out of Git.
 
-This repository currently contains only documentation and configuration. I use a local pre-commit hook to scan for secrets. During setup, I checked the ignore rules, file integrity, and whitespace manually. There isn't a public CI workflow.
+Once you've set up the pinned development environment, run this command from the repository root:
+
+```bash
+uv run --no-sync --python .venv/Scripts/python.exe -m pytest -q --basetemp ../local-tests/.tmp/pytest
+```
+
+On 2026-12-12, the current WT passed 941 tests. Two symlink cases skipped in the ordinary run, and both passed in a separate administrator run. Ruff lint and formatting, bytecode compilation, the lockfile check, and Git whitespace checks also passed. The suite reports one upstream FastAPI/OpenTelemetry deprecation warning.
+
+I use a local pre-commit hook to scan staged content for secrets. There isn't a public CI workflow, and the local result doesn't prove that every remaining feature works.
 
 ## Roadmap
 
 - [x] Create the initial repository structure and community documents.
+- [x] Build shared contracts and initial localhost security slices.
+- [ ] Complete Platform Security paths, secrets, egress, inert artifacts, and production routes.
 - [ ] Build the animated frontend demo.
 - [ ] Connect the simulation engine and working modes.
 
@@ -99,7 +118,7 @@ You will choose a folder outside the repository. The suggested default will be y
 
 ### Where are the tests?
 
-I keep test files local and don't publish them in this repository.
+You'll find them under `tests/contracts` and `tests/platform-security`. Browser helpers read executable paths and reviewed versions from a local JSON file supplied with `--config`. Keep that file outside Git.
 
 ## Community and support
 
@@ -111,6 +130,6 @@ The Code of Conduct is adapted from [Contributor Covenant 3.0](https://www.contr
 
 ## Licence
 
-Collatral Dynamics is licensed under **AGPL-3.0**. See [LICENSE](LICENSE).
+Collatral Dynamics is licensed under **AGPL-3.0-only**. See [LICENSE](LICENSE).
 
 Version 3 of the GNU Affero General Public License applies to this project, not a later version. Section 13 requires modified versions that interact with users over a network to offer those users the corresponding source code.

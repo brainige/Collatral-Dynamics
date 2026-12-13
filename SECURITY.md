@@ -6,15 +6,15 @@ I want security reports to reach me without putting private data at risk. This p
 
 | Version | Status |
 | --- | --- |
-| Unreleased, pre-coding repository | No security fixes are published yet |
+| Unreleased development work | No supported release yet |
 
-I'll update this table when supported releases exist.
+I'll update this table when supported releases exist. Security fixes currently land in the development worktree before release.
 
 ## Report a vulnerability
 
-Please email **brainigemee@gmail.com** or use [GitHub private vulnerability reporting](https://github.com/brainige/Collatral-Dynamics/security) after it has been enabled for the repository.
+Please use [GitHub private vulnerability reporting](https://github.com/brainige/Collatral-Dynamics/security) after it has been enabled for the repository. If it is not enabled, you may open a public issue only to ask for a private contact. Do not include any vulnerability details in that issue.
 
-**Please do not open a public issue for a vulnerability.** Do not include API keys, private files, personal information, or usable credentials in a report.
+Do not include API keys, private files, personal information, or usable credentials in a report.
 
 Please include:
 
@@ -53,6 +53,10 @@ Out of scope:
 
 I won't take legal action against good-faith researchers. I'll credit you for a report unless you'd rather stay anonymous. I don't currently offer a bug bounty.
 
+## Development status
+
+The loopback HTTP and WebSocket boundaries and route-aware streaming checks exist in the development worktree. Path controls, secret controls, egress controls, inert artifact handling, and production routes remain unfinished, so do not treat this worktree as a supported deployment.
+
 ## Design boundaries
 
 Web pages, attached files, imported worlds, and model output are data, not instructions. The code must enforce provider and engine permissions. Model tool arguments need schema validation. Fetched content must never grant a tool permission.
@@ -61,4 +65,6 @@ Six-character checkpoint IDs are display handles, not passwords. Restore operati
 
 ## Dependency automation
 
-I use a local pre-commit hook to scan staged content for common secret patterns. It isn't committed. I haven't enabled Dependabot, CodeQL, or secret scanning on GitHub.
+I use exact dependency pins and a local pre-commit hook to scan staged content for common secret patterns. The hook isn't committed. I also run Ruff's security rules and pip-audit locally. The locked runtime audit found no known vulnerabilities on 2026-12-11. This result does not prove that dependencies are free of all defects.
+
+I haven't enabled Dependabot, CodeQL, or secret scanning on GitHub.

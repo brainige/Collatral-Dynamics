@@ -48,16 +48,12 @@ credentials.yml
 *.sqlite3
 *.db
 
-# Local tests and test output
-**/tests/
-**/test/
-**/__tests__/
+# Local test output and generated files
 **/local-tests/
+**/.tmp/
+**/test-results/
 **/coverage/
 **/htmlcov/
-**/*.test.*
-**/*.spec.*
-**/*_test.*
 
 # Editor workspaces
 .vscode/
@@ -71,6 +67,7 @@ logs/
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.hypothesis/
 .mypy_cache/
 .ruff_cache/
 .venv/

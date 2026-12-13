@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import logging
 import math
 from dataclasses import dataclass
 from importlib.metadata import PackageNotFoundError, version
@@ -12,10 +13,15 @@ from typing import Any
 from uvicorn import Config, Server
 
 from backend.security.audit import SecurityAudit
-from backend.security.middleware import secure_application
+from backend.security.middleware import (
+    RouteResourcePolicy,
+    RouteResourceProfile,
+    secure_application,
+)
 
 EXPECTED_UVICORN_VERSION = "0.55.0"
 EXPECTED_H11_VERSION = "0.16.0"
+EXPECTED_WEBSOCKETS_VERSION = "17.4"
 
 
 class SecurityConfigError(ValueError):
@@ -27,14 +33,22 @@ class SecurityConfigError(ValueError):
 def verify_runtime_compatibility(
     uvicorn_version: str | None = None,
     h11_version: str | None = None,
+    websockets_version: str | None = None,
 ) -> None:
-    """Fail closed if the reviewed protocol implementations change."""
+    """Fail closed if any reviewed protocol implementation changed."""
     try:
         actual_uvicorn = version("uvicorn") if uvicorn_version is None else uvicorn_version
         actual_h11 = version("h11") if h11_version is None else h11_version
+        actual_websockets = (
+            version("websockets") if websockets_version is None else websockets_version
+        )
     except PackageNotFoundError:
         raise SecurityConfigError from None
-    if actual_uvicorn != EXPECTED_UVICORN_VERSION or actual_h11 != EXPECTED_H11_VERSION:
+    if (
+        actual_uvicorn != EXPECTED_UVICORN_VERSION
+        or actual_h11 != EXPECTED_H11_VERSION
+        or actual_websockets != EXPECTED_WEBSOCKETS_VERSION
+    ):
         raise SecurityConfigError
 
 
@@ -71,23 +85,77 @@ class LaunchPolicy:
                 raise SecurityConfigError
 
 
+class ScopeDispatcher:
+    """Keep HTTP-only wrappers away from the separate WebSocket guard."""
+
+    def __init__(self, http_app: Any, websocket_app: Any) -> None:
+        self.http_app = http_app
+        self.websocket_app = websocket_app
+
+    async def __call__(self, scope: Any, receive: Any, send: Any) -> None:
+        if scope.get("type") == "http":
+            await self.http_app(scope, receive, send)
+        elif scope.get("type") == "websocket":
+            await self.websocket_app(scope, receive, send)
+        else:
+            from backend.security.middleware import RequestRejection
+
+            raise RequestRejection(400, "REQUEST_UNSUPPORTED")
+
+
 def build_uvicorn_config(
     app: Any,
     policy: LaunchPolicy | None = None,
     *,
     audit: SecurityAudit | None = None,
+    websocket_context: Any = None,
+    resource_profiles: RouteResourcePolicy | None = None,
+    websocket_app: Any = None,
 ) -> Any:
-    """Build a closed plain-HTTP h11 configuration with no alternate transport."""
+    """Build the closed loopback HTTP and guarded read-only WebSocket configuration."""
     verify_runtime_compatibility()
     selected = policy or LaunchPolicy()
     shared_audit = audit or SecurityAudit()
-    secured_app = secure_application(
+    selected_profiles = resource_profiles
+    if selected_profiles is None:
+        selected_profiles = RouteResourcePolicy(
+            default_profile=RouteResourceProfile(
+                route_id="ORDINARY_HTTP",
+                request_body_limit=selected.max_body_bytes,
+                request_deadline_seconds=selected.deadline_seconds,
+            )
+        )
+    else:
+        from backend.security.registration import RouteBinding
+
+        if isinstance(app, RouteBinding):
+            selected_profiles = selected_profiles.with_default(
+                RouteResourceProfile(
+                    route_id="ORDINARY_HTTP",
+                    request_body_limit=selected.max_body_bytes,
+                    request_deadline_seconds=selected.deadline_seconds,
+                )
+            )
+    secured_http = secure_application(
         app,
         max_body_bytes=selected.max_body_bytes,
         deadline_seconds=selected.deadline_seconds,
         audit=shared_audit,
+        resource_profiles=selected_profiles,
     )
     from backend.security.protocol import GuardedH11Protocol
+    from backend.security.sessions import SessionStore
+    from backend.security.websocket import WebSocketGuard, WebSocketSecurityContext
+    from backend.security.websocket_protocol import GuardedWebSocketsProtocol
+
+    selected_context = websocket_context or WebSocketSecurityContext(
+        SessionStore(), audit=shared_audit
+    )
+    selected_websocket_app = app if websocket_app is None else websocket_app
+    secured_app = ScopeDispatcher(
+        secured_http,
+        WebSocketGuard(selected_websocket_app, selected_context),
+    )
 
     config = Config(
         app=secured_app,
@@ -97,7 +165,12 @@ def build_uvicorn_config(
         fd=None,
         http=GuardedH11Protocol,
         http2=False,
-        ws="none",
+        ws=GuardedWebSocketsProtocol,
+        ws_max_size=256 * 1024,
+        ws_max_queue=32,
+        ws_ping_interval=None,
+        ws_ping_timeout=None,
+        ws_per_message_deflate=False,
         loop="asyncio",
         interface="asgi3",
         reload=False,
@@ -120,6 +193,23 @@ def build_uvicorn_config(
     )
     config.security_policy = selected  # type: ignore[attr-defined]
     config.security_audit = shared_audit  # type: ignore[attr-defined]
+    config.websocket_security = selected_context  # type: ignore[missing-attribute]
+    config.resource_profiles = selected_profiles  # type: ignore[missing-attribute]
+    error_logger = logging.getLogger("uvicorn.error")
+    previous_level = error_logger.level
+    error_logger.setLevel(logging.INFO)
+    try:
+        config.load()
+    finally:
+        error_logger.setLevel(previous_level)
+    loaded_app = config.loaded_app
+    while True:
+        if loaded_app.__class__.__name__ == "MessageLoggerMiddleware":
+            raise SecurityConfigError
+        next_app = vars(loaded_app).get("app")
+        if next_app is None:
+            break
+        loaded_app = next_app
     return config
 
 
@@ -149,11 +239,21 @@ class LocalTransportServer:
     """Programmatic loopback server with verified startup and bounded shutdown."""
 
     def __init__(
-        self, app: Any, policy: LaunchPolicy | None = None, *, audit: SecurityAudit | None = None
+        self,
+        app: Any,
+        policy: LaunchPolicy | None = None,
+        *,
+        audit: SecurityAudit | None = None,
+        websocket_context: Any = None,
+        resource_profiles: RouteResourcePolicy | None = None,
+        websocket_app: Any = None,
     ) -> None:
         self.app = app
         self.policy = policy or LaunchPolicy()
         self.audit = audit
+        self.websocket_context = websocket_context
+        self.resource_profiles = resource_profiles
+        self.websocket_app = websocket_app
         self.server: Any = None
         self.server_state: Any = None
         self.config: Any = None
@@ -163,7 +263,16 @@ class LocalTransportServer:
     async def start(self) -> LocalTransportServer:
         if self.server is not None:
             raise SecurityConfigError
-        self.config = build_uvicorn_config(self.app, self.policy, audit=self.audit)
+        self.config = build_uvicorn_config(
+            self.app,
+            self.policy,
+            audit=self.audit,
+            websocket_context=self.websocket_context,
+            resource_profiles=self.resource_profiles,
+            websocket_app=self.websocket_app,
+        )
+        self.websocket_context = self.config.websocket_security
+        self.websocket_context.bind_loop(asyncio.get_running_loop())
         self.server = Server(self.config)
         self.server_state = self.server.server_state
         self._serve_task = asyncio.create_task(self.server.serve())
@@ -206,13 +315,21 @@ class LocalTransportServer:
             active_task.cancel()
         if remaining:
             await asyncio.wait(remaining, timeout=1)
-        self._serve_task = None
         try:
             async with asyncio.timeout(1):
-                while self.server_state.tasks or self.server_state.connections:
+                while (
+                    self.server_state.tasks
+                    or self.server_state.connections
+                    or (task is not None and not task.done())
+                ):
                     await asyncio.sleep(0.01)
         except TimeoutError:
+            if task is not None and not task.done():
+                raise SecurityConfigError from None
             raise RuntimeError("Server shutdown did not settle all connections and tasks") from None
+        finally:
+            if task is None or task.done():
+                self._serve_task = None
 
     async def __aenter__(self) -> LocalTransportServer:
         return await self.start()

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from typing import Any
 
 from pydantic import BaseModel, ValidationError
@@ -68,27 +69,195 @@ def _check_limits(value: Any) -> None:
             raise JsonRejection("NON_FINITE_NUMBER")
 
 
-def _preflight_depth(text: str) -> None:
-    depth = 0
-    in_string = False
-    escaped = False
-    for character in text:
-        if in_string:
-            if escaped:
-                escaped = False
-            elif character == chr(92):
-                escaped = True
-            elif character == chr(34):
-                in_string = False
-            continue
-        if character == chr(34):
-            in_string = True
-        elif character in "[{":
-            depth += 1
-            if depth > MAX_DEPTH:
-                raise JsonRejection("INPUT_NESTING_TOO_DEEP")
-        elif character in "]}" and depth > 0:
-            depth -= 1
+_NUMBER = re.compile(r"-?(?:0|[1-9][0-9]*)(?:[.][0-9]+)?(?:[eE][+-]?[0-9]+)?", re.ASCII)
+_HEX = frozenset("0123456789abcdefABCDEF")
+_ESCAPE = chr(92)
+_QUOTE = chr(34)
+_SIMPLE_ESCAPES = {
+    _QUOTE: 1,
+    _ESCAPE: 1,
+    "/": 1,
+    "b": 1,
+    "f": 1,
+    "n": 1,
+    "r": 1,
+    "t": 1,
+}
+
+
+def _utf8_length(codepoint: int) -> int:
+    if codepoint <= 0x7F:
+        return 1
+    if codepoint <= 0x7FF:
+        return 2
+    if codepoint <= 0xFFFF:
+        return 3
+    return 4
+
+
+class _Preflight:
+    """Validate structure and resource use before building a JSON object graph."""
+
+    def __init__(self, text: str) -> None:
+        self.text = text
+        self.position = 0
+        self.items = 1
+
+    def _skip(self) -> None:
+        while self.position < len(self.text) and ord(self.text[self.position]) in {9, 10, 13, 32}:
+            self.position += 1
+
+    def _delimiter(self, position: int) -> bool:
+        if position == len(self.text):
+            return True
+        character = self.text[position]
+        return character in {",", "]", "}"} or ord(character) in {9, 10, 13, 32}
+
+    def _count_item(self) -> None:
+        self.items += 1
+        if self.items > MAX_ITEMS:
+            raise JsonRejection("JSON_LIMIT_EXCEEDED")
+
+    def _hex4(self) -> int:
+        digits = self.text[self.position : self.position + 4]
+        if len(digits) != 4 or any(character not in _HEX for character in digits):
+            raise JsonRejection("JSON_INVALID")
+        self.position += 4
+        return int(digits, 16)
+
+    def _string(self) -> None:
+        if self.position >= len(self.text) or self.text[self.position] != _QUOTE:
+            raise JsonRejection("JSON_INVALID")
+        self.position += 1
+        decoded_bytes = 0
+        while self.position < len(self.text):
+            character = self.text[self.position]
+            self.position += 1
+            if character == _QUOTE:
+                return
+            if character == _ESCAPE:
+                if self.position >= len(self.text):
+                    raise JsonRejection("JSON_INVALID")
+                escape = self.text[self.position]
+                self.position += 1
+                if escape == "u":
+                    codepoint = self._hex4()
+                    if 0xD800 <= codepoint <= 0xDBFF:
+                        if not self.text.startswith(_ESCAPE + "u", self.position):
+                            raise JsonRejection("JSON_INVALID")
+                        self.position += 2
+                        low = self._hex4()
+                        if not 0xDC00 <= low <= 0xDFFF:
+                            raise JsonRejection("JSON_INVALID")
+                        codepoint = 0x10000 + ((codepoint - 0xD800) << 10) + low - 0xDC00
+                    elif 0xDC00 <= codepoint <= 0xDFFF:
+                        raise JsonRejection("JSON_INVALID")
+                    decoded_bytes += _utf8_length(codepoint)
+                elif escape in _SIMPLE_ESCAPES:
+                    decoded_bytes += 1
+                else:
+                    raise JsonRejection("JSON_INVALID")
+            else:
+                codepoint = ord(character)
+                if codepoint < 0x20:
+                    raise JsonRejection("JSON_INVALID")
+                decoded_bytes += _utf8_length(codepoint)
+            if decoded_bytes > MAX_STRING_BYTES:
+                raise JsonRejection("JSON_LIMIT_EXCEEDED")
+        raise JsonRejection("JSON_INVALID")
+
+    def _atom(self) -> None:
+        for literal in ("-Infinity", "Infinity", "NaN"):
+            if self.text.startswith(literal, self.position) and self._delimiter(
+                self.position + len(literal)
+            ):
+                raise JsonRejection("NON_FINITE_NUMBER")
+        for literal in ("true", "false", "null"):
+            if self.text.startswith(literal, self.position) and self._delimiter(
+                self.position + len(literal)
+            ):
+                self.position += len(literal)
+                return
+        match = _NUMBER.match(self.text, self.position)
+        if match is None or not self._delimiter(match.end()):
+            raise JsonRejection("JSON_INVALID")
+        token = match.group(0)
+        if any(character in token for character in (".", "e", "E")):
+            try:
+                finite = math.isfinite(float(token))
+            except ValueError, OverflowError:
+                finite = True
+            if not finite:
+                raise JsonRejection("NON_FINITE_NUMBER")
+        self.position = match.end()
+
+    def _value(self, depth: int) -> None:
+        if depth > MAX_DEPTH:
+            raise JsonRejection("INPUT_NESTING_TOO_DEEP")
+        self._skip()
+        if self.position >= len(self.text):
+            raise JsonRejection("JSON_INVALID")
+        character = self.text[self.position]
+        if character == "{":
+            self._object(depth)
+        elif character == "[":
+            self._array(depth)
+        elif character == _QUOTE:
+            self._string()
+        else:
+            self._atom()
+
+    def _object(self, depth: int) -> None:
+        self.position += 1
+        self._skip()
+        if self.position < len(self.text) and self.text[self.position] == "}":
+            self.position += 1
+            return
+        while True:
+            self._skip()
+            self._string()
+            self._count_item()
+            self._skip()
+            if self.position >= len(self.text) or self.text[self.position] != ":":
+                raise JsonRejection("JSON_INVALID")
+            self.position += 1
+            self._value(depth + 1)
+            self._skip()
+            if self.position < len(self.text) and self.text[self.position] == ",":
+                self.position += 1
+                continue
+            if self.position < len(self.text) and self.text[self.position] == "}":
+                self.position += 1
+                return
+            raise JsonRejection("JSON_INVALID")
+
+    def _array(self, depth: int) -> None:
+        self.position += 1
+        self._skip()
+        if self.position < len(self.text) and self.text[self.position] == "]":
+            self.position += 1
+            return
+        while True:
+            self._count_item()
+            self._value(depth + 1)
+            self._skip()
+            if self.position < len(self.text) and self.text[self.position] == ",":
+                self.position += 1
+                continue
+            if self.position < len(self.text) and self.text[self.position] == "]":
+                self.position += 1
+                return
+            raise JsonRejection("JSON_INVALID")
+
+    def parse(self) -> None:
+        self._value(1)
+        self._skip()
+        if self.position != len(self.text):
+            raise JsonRejection("JSON_INVALID")
+
+
+def _preflight(text: str) -> None:
+    _Preflight(text).parse()
 
 
 def decode_json(body: bytes, model: type[Any] | None = None) -> Any:
@@ -99,7 +268,7 @@ def decode_json(body: bytes, model: type[Any] | None = None) -> Any:
         text = body.decode("utf-8")
     except UnicodeDecodeError:
         raise JsonRejection("JSON_UTF8_REJECTED") from None
-    _preflight_depth(text)
+    _preflight(text)
     try:
         value = json.loads(
             text,

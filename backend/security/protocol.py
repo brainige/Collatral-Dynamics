@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import contextvars
+from collections.abc import Callable
 from typing import Any
 from urllib.parse import unquote
 
@@ -38,10 +39,12 @@ class RawRequestAccountant:
         header_limit: int = 16_384,
         field_limit: int = 100,
         body_limit: int = 1024 * 1024,
+        body_limit_resolver: Callable[[bytes, bytes], int] | None = None,
     ) -> None:
         self.header_limit = header_limit
         self.field_limit = field_limit
         self.body_limit = body_limit
+        self.body_limit_resolver = body_limit_resolver
         self.header_bytes = 0
         self.field_count = 0
         self.body_bytes = 0
@@ -70,14 +73,15 @@ class RawRequestAccountant:
                 raise ProtocolRejection(413, "BODY_TOO_LARGE")
             return
         combined = bytes(self._pending) + data
-        self._validate_partial_line_endings(combined)
         delimiter = combined.find(CRLFCRLF)
         if delimiter < 0:
+            self._validate_partial_line_endings(combined)
             if len(combined) > self.header_limit:
                 raise ProtocolRejection(431, "HEADERS_TOO_LARGE")
             self._pending = bytearray(combined)
             return
         head_length = delimiter + len(CRLFCRLF)
+        self._validate_partial_line_endings(combined[:head_length])
         head = combined[:head_length]
         if head_length > self.header_limit:
             raise ProtocolRejection(431, "HEADERS_TOO_LARGE")
@@ -89,6 +93,11 @@ class RawRequestAccountant:
         if self.field_count > self.field_limit:
             raise ProtocolRejection(431, "HEADERS_TOO_LARGE")
         self.header_bytes = head_length
+        if self.body_limit_resolver is not None:
+            request_parts = lines[0].split(b" ")
+            if len(request_parts) != 3:
+                raise ProtocolRejection(400, "REQUEST_INVALID")
+            self.body_limit = self.body_limit_resolver(request_parts[0], request_parts[1])
         self.head_complete = True
         self.body_bytes = len(combined) - head_length
         self._pending.clear()
@@ -170,9 +179,11 @@ class GuardedH11Protocol(H11Protocol):
             header_limit=self.policy.header_bytes,
             field_limit=self.policy.header_fields,
             body_limit=self.policy.max_body_bytes,
+            body_limit_resolver=self._body_limit_for_target,
         )
         self._wire_pending = bytearray()
         self._head_accepted = False
+        self._request_started_at: float | None = None
         self._deadline_at: float | None = None
         self._deadline_handle: asyncio.TimerHandle | None = None
         self._terminal = False
@@ -201,10 +212,44 @@ class GuardedH11Protocol(H11Protocol):
         self.tasks.add(task)
         task.add_done_callback(self._task_done)
 
+    def _resource_profile(self, scope: dict[str, Any]):
+        profiles = self.config.__dict__.get("resource_profiles")
+        if profiles is None:
+            from backend.security.middleware import RouteResourcePolicy, RouteResourceProfile
+
+            profiles = RouteResourcePolicy(
+                default_profile=RouteResourceProfile(
+                    route_id="ORDINARY_HTTP",
+                    request_body_limit=self.policy.max_body_bytes,
+                    request_deadline_seconds=self.policy.deadline_seconds,
+                )
+            )
+        return profiles.profile_for(scope)
+
+    def _body_limit_for_target(self, method: bytes, target: bytes) -> int:
+        raw_path = target.partition(b"?")[0]
+        path = unquote(raw_path.decode("ascii"))
+        scope = {"method": method.decode("ascii"), "path": self.root_path + path}
+        return self._resource_profile(scope).request_body_limit
+
+    def _apply_http_profile(self, scope: dict[str, Any]) -> None:
+        profile = self._resource_profile(scope)
+        scope["collatral.resource_profile"] = profile
+        started = self._request_started_at
+        if started is None:
+            raise ProtocolRejection(500, "INTERNAL_ERROR")
+        deadline_at = started + profile.request_deadline_seconds
+        if deadline_at != self._deadline_at:
+            self._cancel_deadline()
+            self._deadline_at = deadline_at
+            self._deadline_handle = self.loop.call_at(deadline_at, self._on_deadline)
+        scope["collatral.deadline_at"] = deadline_at
+
     def _start_deadline(self) -> None:
         if self._deadline_at is not None:
             return
-        self._deadline_at = self.loop.time() + self.policy.deadline_seconds
+        self._request_started_at = self.loop.time()
+        self._deadline_at = self._request_started_at + self.policy.deadline_seconds
         if self._deadline_at is None:
             raise RuntimeError("Request deadline was not initialised")
         self._deadline_handle = self.loop.call_at(
@@ -237,8 +282,22 @@ class GuardedH11Protocol(H11Protocol):
             if name == b"connection"
             for token in value.split(b",")
         }
-        if any(name == b"upgrade" for name, _ in headers) or b"upgrade" in connection_tokens:
-            raise ProtocolRejection(400, "REQUEST_INVALID")
+        self._upgrade_requested = False
+        upgrades = [value.lower() for name, value in headers if name == b"upgrade"]
+        if upgrades or b"upgrade" in connection_tokens:
+            versions = [value for name, value in headers if name == b"sec-websocket-version"]
+            keys = [value for name, value in headers if name == b"sec-websocket-key"]
+            if (
+                event.method != b"GET"
+                or event.http_version != b"1.1"
+                or upgrades != [b"websocket"]
+                or b"upgrade" not in connection_tokens
+                or versions != [b"13"]
+                or len(keys) != 1
+                or any(name in {b"content-length", b"transfer-encoding"} for name, _ in headers)
+            ):
+                raise ProtocolRejection(400, "REQUEST_INVALID")
+            self._upgrade_requested = True
         hosts = [value for name, value in headers if name == b"host"]
         expected = (
             f"127.0.0.1:{self.server[1]}".encode("ascii") if self.server and self.server[1] else b""
@@ -324,6 +383,10 @@ class GuardedH11Protocol(H11Protocol):
                     raise ProtocolRejection(400, "PIPELINE_REJECTED")
                 self._validate_request(event)
                 scope = self._new_scope(event)
+                if self._upgrade_requested:
+                    self.handle_websocket_upgrade(event)
+                    return
+                self._apply_http_profile(scope)
                 self.cycle = GuardedRequestResponseCycle(
                     scope=scope,
                     conn=self.conn,
@@ -374,6 +437,51 @@ class GuardedH11Protocol(H11Protocol):
                 continue
             self.flow.pause_reading()
             return
+
+    def handle_websocket_upgrade(self, event: h11.Request) -> None:
+        """Transfer one reservation and held tail to the guarded WebSocket protocol."""
+        from backend.security.websocket import ConnectionLimitError
+        from backend.security.websocket_protocol import GuardedWebSocketsProtocol
+
+        context = self.config.websocket_security
+        try:
+            reservation = context.registry.reserve()
+        except ConnectionLimitError:
+            self._reject(429, "CONNECTION_LIMIT_REACHED")
+            return
+        transferred = False
+        try:
+            trailing = self.conn.trailing_data[0]
+            if len(trailing) > 256 * 1024:
+                self._reject(413, "BODY_TOO_LARGE")
+                return
+            output = [event.method, b" ", event.target, b" HTTP/", event.http_version, CRLF]
+            for name, value in self.headers:
+                output.extend((name, b": ", value, CRLF))
+            output.append(CRLF)
+            protocol = GuardedWebSocketsProtocol(
+                config=self.config,
+                server_state=self.server_state,
+                app_state=self.app_state,
+                reservation=reservation,
+                upgrade_tail=trailing,
+                handshake_deadline=self._deadline_at,
+            )
+            self._cancel_deadline()
+            self.connections.discard(self)
+            protocol.connection_made(self.transport)
+            self.transport.set_protocol(protocol)
+            transferred = True
+            self._terminal = True
+            protocol.data_received(b"".join(output))
+        except Exception:
+            if not transferred:
+                self._reject(500, "INTERNAL_ERROR")
+            else:
+                self.transport.abort()
+        finally:
+            if not transferred:
+                reservation.release()
 
     def _reject(self, status: int, code: str) -> None:
         if self._terminal:

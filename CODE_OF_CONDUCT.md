@@ -43,7 +43,7 @@ We do not allow the following behaviours in this community. Committing, threaten
 
 Tensions can occur between community members who are trying to collaborate, but not every conflict violates this Code of Conduct. These norms can help participants avoid conflict and minimise harm.
 
-When an incident occurs, please report it promptly to me at **brainigemee@gmail.com**. You can also use [GitHub private vulnerability reporting](https://github.com/brainige/Collatral-Dynamics/security) after it has been enabled. Do not post a sensitive incident in a public issue. Never include API keys, private files, or personal evidence in a public issue.
+When an incident occurs, I want you to use [GitHub private vulnerability reporting](https://github.com/brainige/Collatral-Dynamics/security) after it has been enabled for the repository. If it's not enabled, you may open a public issue only to ask me for a private contact. Do not include incident details, personal evidence, API keys, or private files.
 
 I'll acknowledge a report within 14 days, review the available evidence, and protect the reporter's identity. I handle reports privately. I don't allow retaliation against a reporter or an affected person.
 
@@ -51,7 +51,7 @@ I'll acknowledge a report within 14 days, review the available evidence, and pro
 
 I'm the sole maintainer and decide how to enforce this code. No committee exists.
 
-You may appeal a decision within 14 days by writing to the same contact. Explain what the decision missed and include any new evidence. I'll review the appeal and may change the decision.
+You may appeal a decision within 14 days through the same private reporting process. Explain what the decision missed and include any new evidence. I'll review the appeal and may change the decision.
 
 If a report or appeal involves me, don't ask me to decide it. Use [GitHub Support](https://support.github.com/) for an external review of the platform issue. I can't arrange independent moderation.
 

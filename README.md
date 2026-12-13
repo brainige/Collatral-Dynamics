@@ -55,12 +55,12 @@ The template is for planned provider integration. The current backend has no pro
 
 ```text
 ├── backend/
-│   └── security/       Loopback transport and security boundaries
-├── contracts/          Shared models, schemas, examples, and API contracts
+│   └── security/            Loopback transport and security boundaries
+├── contracts/               Shared models, schemas, examples, and API contracts
 ├── tests/
-│   ├── contracts/      Contract tests and example-generation helpers
-│   └── platform-security/
-│                       Security tests and local acceptance helpers
+│   ├── contracts/           Contract tests and example-generation helpers
+│   └── platform-security/   Security tests and local acceptance helpers
+│                            
 ├── .github/
 │   └── ISSUE_TEMPLATE/
 ├── .editorconfig

@@ -52,7 +52,7 @@ REQUIRED_NEEDS = (
     "edge-linux-arm64-availability",
 )
 
-EXPECTED_SUITE_COUNTS = {"ci": 173, "contracts": 301, "platform-security": 642}
+EXPECTED_SUITE_COUNTS = {"ci": 174, "contracts": 301, "platform-security": 642}
 
 
 def _node(test_file, test_name):

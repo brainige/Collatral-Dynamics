@@ -91,7 +91,7 @@ Once you've set up the pinned development environment, run this command from the
 uv run --no-sync --python .venv/Scripts/python.exe -m pytest -q --basetemp ../local-tests/.tmp/pytest
 ```
 
-My current local run has **1,114 passing tests and two privilege skips**. The two symlink cases also passed in a separate administrator run. The CI evidence reader rejects the ordinary run's skips instead of calling it fully green. Ruff lint and formatting, bytecode compilation, the lockfile check, and Git whitespace checks pass. The suite still reports one upstream FastAPI/OpenTelemetry deprecation warning.
+My current local run has **1,115 passing tests and two privilege skips**. The two symlink cases also passed in a separate administrator run. The CI evidence reader rejects the ordinary run's skips instead of calling it fully green. Ruff lint and formatting, bytecode compilation, the lockfile check, and Git whitespace checks pass. The suite still reports one upstream FastAPI/OpenTelemetry deprecation warning.
 
 I've added pull-request and Main workflows for lint, full tests, security, bug checks, dependency review, six OS lanes, and 17 real browser combinations. I haven't run them on GitHub yet, so I don't claim a hosted result or required-check rule. Edge Linux ARM64 has an upstream-availability report rather than a browser pass.
 

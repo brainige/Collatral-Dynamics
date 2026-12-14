@@ -96,7 +96,8 @@ def test_quality_runtime_and_security_consumers_are_wired():
     assert "ci_environment.py" in core
     assert "ci_pytest.py" in core
     assert "compileall" in core
-    assert "uv sync --locked --frozen" in core
+    assert "uv sync --locked" in core
+    assert "--locked --frozen" not in core
     assert "uv lock --check" in core
     assert "uv run --no-sync" in core
     security = job_block("security")
@@ -106,6 +107,18 @@ def test_quality_runtime_and_security_consumers_are_wired():
     assert "--require-hashes" in security
     assert "--disable-pip" in security
     assert "ruff check" in security
+
+
+def test_every_uv_job_receives_python_and_uses_valid_locked_sync():
+    text = ci_text()
+    setup_action = "uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0"
+    install_count = text.count("name: Install exact locked environment")
+    assert install_count > 0
+    assert text.count(setup_action) == install_count
+    assert text.count('python-version: "3.14.10"') == install_count
+    assert "uv python install" not in text
+    assert "--locked --frozen" not in text
+    assert text.count("uv sync --locked") == install_count
 
 
 def test_browser_and_edge_unavailability_jobs_use_real_probes():

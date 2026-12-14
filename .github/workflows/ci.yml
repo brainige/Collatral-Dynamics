@@ -26,13 +26,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14.10"
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "0.11.13"
       - name: Install exact locked environment
         run: |
-          uv python install 3.14.10
-          uv sync --locked --frozen
+          uv sync --locked
           uv lock --check
       - name: Report affected areas without reducing coverage
         env:
@@ -46,13 +48,15 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14.10"
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "0.11.13"
       - name: Install exact locked environment
         run: |
-          uv python install 3.14.10
-          uv sync --locked --frozen
+          uv sync --locked
           uv lock --check
       - name: Show safe fixes and fail on any source change
         shell: bash
@@ -99,13 +103,15 @@ jobs:
       RUNNER_ARCH: ${{ matrix.arch }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14.10"
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "0.11.13"
       - name: Install exact locked environment
         run: |
-          uv python install 3.14.10
-          uv sync --locked --frozen
+          uv sync --locked
           uv lock --check
       - name: Verify exact native Python and runner
         run: uv run --no-sync python .github/scripts/ci_environment.py --lane "${{ matrix.id }}"
@@ -140,13 +146,15 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14.10"
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "0.11.13"
       - name: Install exact locked environment
         run: |
-          uv python install 3.14.10
-          uv sync --locked --frozen
+          uv sync --locked
           uv lock --check
       - name: Run static security and consistency checks
         run: |
@@ -175,13 +183,15 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14.10"
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "0.11.13"
       - name: Install exact locked environment
         run: |
-          uv python install 3.14.10
-          uv sync --locked --frozen
+          uv sync --locked
           uv lock --check
       - name: Run bug-focused static and adversarial tests
         shell: bash
@@ -198,13 +208,15 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14.10"
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "0.11.13"
       - name: Install exact locked environment
         run: |
-          uv python install 3.14.10
-          uv sync --locked --frozen
+          uv sync --locked
           uv lock --check
       - name: Verify all six signed Brave checksum assets
         run: uv run --no-sync python .github/scripts/ci_brave_checksums.py --output-dir "$RUNNER_TEMP/summary"
@@ -315,13 +327,15 @@ jobs:
       RUNNER_ARCH: ${{ matrix.arch }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14.10"
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "0.11.13"
       - name: Install exact locked environment
         run: |
-          uv python install 3.14.10
-          uv sync --locked --frozen
+          uv sync --locked
           uv lock --check
       - name: Prepare the named browser with verified sources
         run: uv run --no-sync python .github/scripts/ci_browser_install.py --browser "${{ matrix.browser }}" --lane "${{ matrix.core_id }}" --output-dir "$RUNNER_TEMP/browser-install"
@@ -342,13 +356,15 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14.10"
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "0.11.13"
       - name: Install exact locked environment
         run: |
-          uv python install 3.14.10
-          uv sync --locked --frozen
+          uv sync --locked
           uv lock --check
       - name: Check the official Microsoft ARM64 package index
         run: |
@@ -379,13 +395,15 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14.10"
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "0.11.13"
       - name: Install exact locked environment
         run: |
-          uv python install 3.14.10
-          uv sync --locked --frozen
+          uv sync --locked
           uv lock --check
       - name: Reject failed, cancelled, skipped, missing, or malformed results
         env:

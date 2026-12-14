@@ -6,7 +6,7 @@ When you add a feature, you need tests for its behaviour and for the ways it can
 - `tests/platform-security`: local transport, sessions, paths, resource limits, and browser helpers.
 - `tests/ci`: affected-area reporting, required gates, workflow structure, skip accounting, and browser evidence.
 
-Right now, `tests/ci` has 173 tests and `tests/contracts` has 301. `tests/platform-security` has 642 cases, including the two privilege skips.
+Right now, `tests/ci` has 174 tests and `tests/contracts` has 301. `tests/platform-security` has 642 cases, including the two privilege skips.
 
 The simulation engine is not built yet. When you add it, test deterministic random seeds and population boundaries. Cover event order and state transitions. Check pause/resume and time advancement. Prove save/load and crash recovery. Include adversarial inputs with the feature, not in a later test-only change. Those cases do not exist in the current CI setup claim.
 

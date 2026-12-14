@@ -23,6 +23,11 @@ from backend.security.windows_acl import (
     WindowsAclProbe,
 )
 
+pytestmark = pytest.mark.skipif(
+    os.name != "nt",
+    reason="Windows security descriptor operations require Windows",
+)
+
 FAKE_PARENT = Path.cwd() / "fake-acl-fixtures"
 FAKE_ROOT = FAKE_PARENT / "private-root"
 

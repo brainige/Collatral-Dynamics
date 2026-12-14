@@ -26,6 +26,7 @@ package = false
 
 [tool.pytest.ini_options]
 testpaths = [
+    "tests/ci",
     "tests/contracts",
     "tests/platform-security",
 ]

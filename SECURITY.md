@@ -67,4 +67,6 @@ Six-character checkpoint IDs are display handles, not passwords. Restore operati
 
 I use exact dependency pins and a local pre-commit hook to scan staged content for common secret patterns. The hook isn't committed. I also run Ruff's security rules and pip-audit locally. The locked runtime audit found no known vulnerabilities on 2026-12-11. This result does not prove that dependencies are free of all defects.
 
-I haven't enabled Dependabot, CodeQL, or secret scanning on GitHub.
+I haven't enabled Dependabot. GitHub's managed CodeQL default setup is active, but its exact check name and PR/fork/Main coverage still need a real test PR. This worktree adds dependency review, locked runtime/development audits, and a signed Brave checksum job; those checks have not run on GitHub yet. Secret scanning and secret push protection still need to be enabled in the repository settings.
+
+The workflows use read-only repository permissions, full action SHAs, and sanitised summaries. They do not use bot commits, deployment credentials, or production secrets. See the [CI setup guide](.github/CI.md) for the remaining owner steps.

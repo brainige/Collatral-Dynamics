@@ -1,0 +1,403 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('ci-pr-{0}', github.event.number) || format('ci-main-{0}', github.sha) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  detect-affected-areas:
+    name: Detect Affected Areas
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.11.13"
+      - name: Install exact locked environment
+        run: |
+          uv python install 3.14.10
+          uv sync --locked --frozen
+          uv lock --check
+      - name: Report affected areas without reducing coverage
+        env:
+          BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+        run: uv run --no-sync python .github/scripts/ci_affected.py --event "${{ github.event_name }}" --base "$BASE_SHA" --head "$HEAD_SHA"
+
+  quality:
+    name: Auto-fix Lint and Format (Fail on Diff)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.11.13"
+      - name: Install exact locked environment
+        run: |
+          uv python install 3.14.10
+          uv sync --locked --frozen
+          uv lock --check
+      - name: Show safe fixes and fail on any source change
+        shell: bash
+        run: |
+          set -euo pipefail
+          uv run --no-sync python -m ruff check --fix .
+          uv run --no-sync python -m ruff format .
+          uv run --no-sync python -m contracts.validation.check_generated
+          git --no-pager -c diff.external= -c core.safecrlf=false diff --check
+          git --no-pager -c diff.external= -c core.safecrlf=false diff -- .
+          if git ls-files --others --exclude-standard -z | grep -q .; then
+            echo "Ruff or another check left untracked non-ignored files."
+            exit 1
+          fi
+          git --no-pager -c diff.external= -c core.safecrlf=false diff --exit-code
+
+  core-tests:
+    name: Build, Check, Test / ${{ matrix.id }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - id: windows-x64
+            runner: windows-2025
+            arch: x64
+          - id: windows-arm64
+            runner: windows-11-arm
+            arch: arm64
+          - id: linux-x64
+            runner: ubuntu-24.04
+            arch: x64
+          - id: linux-arm64
+            runner: ubuntu-24.04-arm
+            arch: arm64
+          - id: macos-intel
+            runner: macos-26-intel
+            arch: x64
+          - id: macos-apple
+            runner: macos-26
+            arch: arm64
+    env:
+      RUNNER_ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.11.13"
+      - name: Install exact locked environment
+        run: |
+          uv python install 3.14.10
+          uv sync --locked --frozen
+          uv lock --check
+      - name: Verify exact native Python and runner
+        run: uv run --no-sync python .github/scripts/ci_environment.py --lane "${{ matrix.id }}"
+      - name: Check generated schemas and compile outside the workspace
+        shell: bash
+        run: |
+          set -euo pipefail
+          uv run --no-sync python -m contracts.validation.check_generated
+          export PYTHONPYCACHEPREFIX="$RUNNER_TEMP/pycache"
+          uv run --no-sync python -m compileall -q backend contracts tests .github/scripts
+      - name: Run every contract, security, and CI test
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/summary"
+          uv run --no-sync python .github/scripts/ci_pytest.py \
+            --lane "${{ matrix.id }}" \
+            --xml "$RUNNER_TEMP/junit.xml" \
+            --summary "$RUNNER_TEMP/summary/core-tests.json" \
+            -- tests/ci tests/contracts tests/platform-security
+      - name: Upload sanitised core-test summary
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: core-test-summary-${{ matrix.id }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/summary/core-tests.json
+          if-no-files-found: error
+          retention-days: 14
+
+  security:
+    name: Security Checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.11.13"
+      - name: Install exact locked environment
+        run: |
+          uv python install 3.14.10
+          uv sync --locked --frozen
+          uv lock --check
+      - name: Run static security and consistency checks
+        run: |
+          uv run --no-sync python -m ruff check .
+          uv run --no-sync python -m pip check
+      - name: Audit locked runtime dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          uv export --locked --format requirements-txt --no-dev --output-file "$RUNNER_TEMP/runtime-requirements.txt"
+          uv run --no-sync python -m pip_audit \
+            --requirement "$RUNNER_TEMP/runtime-requirements.txt" \
+            --require-hashes --disable-pip --progress-spinner off
+      - name: Audit complete locked development dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          uv export --locked --format requirements-txt --all-groups --output-file "$RUNNER_TEMP/development-requirements.txt"
+          uv run --no-sync python -m pip_audit \
+            --requirement "$RUNNER_TEMP/development-requirements.txt" \
+            --require-hashes --disable-pip --progress-spinner off
+
+  bug-checks:
+    name: Bug Checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.11.13"
+      - name: Install exact locked environment
+        run: |
+          uv python install 3.14.10
+          uv sync --locked --frozen
+          uv lock --check
+      - name: Run bug-focused static and adversarial tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          uv run --no-sync python -m ruff check --select B .
+          uv run --no-sync python -m pytest \
+            tests/contracts/test_security_properties.py tests/ci -q \
+            --basetemp "$RUNNER_TEMP/pytest-bug-checks"
+
+  brave-checksum-verification:
+    name: Brave Signed Checksum Verification
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.11.13"
+      - name: Install exact locked environment
+        run: |
+          uv python install 3.14.10
+          uv sync --locked --frozen
+          uv lock --check
+      - name: Verify all six signed Brave checksum assets
+        run: uv run --no-sync python .github/scripts/ci_brave_checksums.py --output-dir "$RUNNER_TEMP/summary"
+      - name: Upload checksum-verification summary
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: brave-checksums-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/summary/brave-checksums.json
+          if-no-files-found: error
+          retention-days: 14
+
+  browser-compatibility:
+    name: OS and Browser Tests / ${{ matrix.id }}
+    needs: brave-checksum-verification
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - id: windows-x64-chrome
+            runner: windows-2025
+            core_id: windows-x64
+            browser: chrome
+            arch: x64
+          - id: windows-x64-edge
+            runner: windows-2025
+            core_id: windows-x64
+            browser: edge
+            arch: x64
+          - id: windows-x64-brave
+            runner: windows-2025
+            core_id: windows-x64
+            browser: brave
+            arch: x64
+          - id: windows-arm64-chrome
+            runner: windows-11-arm
+            core_id: windows-arm64
+            browser: chrome
+            arch: arm64
+          - id: windows-arm64-edge
+            runner: windows-11-arm
+            core_id: windows-arm64
+            browser: edge
+            arch: arm64
+          - id: windows-arm64-brave
+            runner: windows-11-arm
+            core_id: windows-arm64
+            browser: brave
+            arch: arm64
+          - id: linux-x64-chrome
+            runner: ubuntu-24.04
+            core_id: linux-x64
+            browser: chrome
+            arch: x64
+          - id: linux-x64-edge
+            runner: ubuntu-24.04
+            core_id: linux-x64
+            browser: edge
+            arch: x64
+          - id: linux-x64-brave
+            runner: ubuntu-24.04
+            core_id: linux-x64
+            browser: brave
+            arch: x64
+          - id: linux-arm64-chrome
+            runner: ubuntu-24.04-arm
+            core_id: linux-arm64
+            browser: chrome
+            arch: arm64
+          - id: linux-arm64-brave
+            runner: ubuntu-24.04-arm
+            core_id: linux-arm64
+            browser: brave
+            arch: arm64
+          - id: macos-intel-chrome
+            runner: macos-26-intel
+            core_id: macos-intel
+            browser: chrome
+            arch: x64
+          - id: macos-intel-edge
+            runner: macos-26-intel
+            core_id: macos-intel
+            browser: edge
+            arch: x64
+          - id: macos-intel-brave
+            runner: macos-26-intel
+            core_id: macos-intel
+            browser: brave
+            arch: x64
+          - id: macos-apple-chrome
+            runner: macos-26
+            core_id: macos-apple
+            browser: chrome
+            arch: arm64
+          - id: macos-apple-edge
+            runner: macos-26
+            core_id: macos-apple
+            browser: edge
+            arch: arm64
+          - id: macos-apple-brave
+            runner: macos-26
+            core_id: macos-apple
+            browser: brave
+            arch: arm64
+    env:
+      RUNNER_ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.11.13"
+      - name: Install exact locked environment
+        run: |
+          uv python install 3.14.10
+          uv sync --locked --frozen
+          uv lock --check
+      - name: Prepare the named browser with verified sources
+        run: uv run --no-sync python .github/scripts/ci_browser_install.py --browser "${{ matrix.browser }}" --lane "${{ matrix.core_id }}" --output-dir "$RUNNER_TEMP/browser-install"
+      - name: Execute exactly one real browser probe
+        run: uv run --no-sync python .github/scripts/ci_browser.py --browser "${{ matrix.browser }}" --expected-arch "${{ matrix.arch }}" --output-dir "$RUNNER_TEMP/browser-summary" --executable "$BROWSER_EXECUTABLE"
+      - name: Upload sanitised browser summary
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-summary-${{ matrix.id }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/browser-summary/browser-summary.json
+          if-no-files-found: error
+          retention-days: 14
+
+  edge-linux-arm64-availability:
+    name: Edge Linux ARM64 Upstream Availability (Not a Browser Pass)
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.11.13"
+      - name: Install exact locked environment
+        run: |
+          uv python install 3.14.10
+          uv sync --locked --frozen
+          uv lock --check
+      - name: Check the official Microsoft ARM64 package index
+        run: |
+          mkdir -p "$RUNNER_TEMP/summary"
+          uv run --no-sync python .github/scripts/ci_edge_availability.py --summary "$RUNNER_TEMP/summary/edge-availability.json"
+      - name: Upload upstream availability summary
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: edge-linux-arm64-availability-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/summary/edge-availability.json
+          if-no-files-found: error
+          retention-days: 14
+
+  all-required-checks:
+    name: All Required Checks
+    if: always()
+    needs:
+      - detect-affected-areas
+      - quality
+      - core-tests
+      - security
+      - bug-checks
+      - brave-checksum-verification
+      - browser-compatibility
+      - edge-linux-arm64-availability
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.11.13"
+      - name: Install exact locked environment
+        run: |
+          uv python install 3.14.10
+          uv sync --locked --frozen
+          uv lock --check
+      - name: Reject failed, cancelled, skipped, missing, or malformed results
+        env:
+          NEEDS_JSON: ${{ toJSON(needs) }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/summary"
+          uv run --no-sync python .github/scripts/ci_gate.py --summary "$RUNNER_TEMP/summary/all-required-checks.json"
+      - name: Upload final-gate summary
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: all-required-checks-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/summary/all-required-checks.json
+          if-no-files-found: error
+          retention-days: 14

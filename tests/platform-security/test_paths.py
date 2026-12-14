@@ -25,6 +25,11 @@ from backend.security.paths import (
 from backend.security.resources import TemporaryBudget
 from backend.security.windows_acl import PrivateAclFacts, WindowsAclError
 
+pytestmark = pytest.mark.skipif(
+    os.name != "nt",
+    reason="PathPolicy and its Windows ACL/storage boundary require Windows",
+)
+
 
 def test_staging_uses_temporary_budget_and_releases_it_after_cleanup(layout):
     _, root, main, worktree, _, _ = layout

@@ -67,8 +67,8 @@ def test_debug_version_request_has_timeout_and_closes_response(monkeypatch):
         def __exit__(self, *_args):
             self.closed = True
 
-        def read(self):
-            return b'{"webSocketDebuggerUrl":"ws://127.0.0.1:12345/devtools"}'
+        def read(self, _size=-1):
+            return b'{"webSocketDebuggerUrl":"ws://127.0.0.1:12345/devtools/browser/abc"}'
 
     response = FakeResponse()
     observed = {}
@@ -82,7 +82,7 @@ def test_debug_version_request_has_timeout_and_closes_response(monkeypatch):
 
     result = asyncio.run(browser_probe.read_debug_websocket_url(12345))
 
-    assert result == "ws://127.0.0.1:12345/devtools"
+    assert result == "ws://127.0.0.1:12345/devtools/browser/abc"
     assert observed == {
         "url": "http://127.0.0.1:12345/json/version",
         "timeout": 5,

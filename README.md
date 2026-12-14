@@ -58,10 +58,13 @@ The template is for planned provider integration. The current backend has no pro
 │   └── security/            Loopback transport and security boundaries
 ├── contracts/               Shared models, schemas, examples, and API contracts
 ├── tests/
+│   ├── ci/                  CI policy, workflow, and browser-evidence tests
 │   ├── contracts/           Contract tests and example-generation helpers
 │   └── platform-security/   Security tests and local acceptance helpers
-│                            
+│
 ├── .github/
+│   ├── scripts/             CI gates, test evidence, and browser controllers
+│   ├── workflows/           Pull-request and Main checks
 │   └── ISSUE_TEMPLATE/
 ├── .editorconfig
 ├── .env.example
@@ -80,7 +83,7 @@ I've built contracts and security foundations in the backend, but not the simula
 
 ## Testing
 
-I've included the contract and platform-security tests in this repository. Worlds, saves, checkpoints, caches, exports, test output, and personal files stay out of Git.
+I've included contract, platform-security, and CI-policy tests in this repository. Worlds, saves, checkpoints, caches, exports, test output, and personal files stay out of Git.
 
 Once you've set up the pinned development environment, run this command from the repository root:
 
@@ -88,9 +91,11 @@ Once you've set up the pinned development environment, run this command from the
 uv run --no-sync --python .venv/Scripts/python.exe -m pytest -q --basetemp ../local-tests/.tmp/pytest
 ```
 
-On 2026-12-12, the current WT passed 941 tests. Two symlink cases skipped in the ordinary run, and both passed in a separate administrator run. Ruff lint and formatting, bytecode compilation, the lockfile check, and Git whitespace checks also passed. The suite reports one upstream FastAPI/OpenTelemetry deprecation warning.
+My current local run has **1,114 passing tests and two privilege skips**. The two symlink cases also passed in a separate administrator run. The CI evidence reader rejects the ordinary run's skips instead of calling it fully green. Ruff lint and formatting, bytecode compilation, the lockfile check, and Git whitespace checks pass. The suite still reports one upstream FastAPI/OpenTelemetry deprecation warning.
 
-I use a local pre-commit hook to scan staged content for secrets. There isn't a public CI workflow, and the local result doesn't prove that every remaining feature works.
+I've added pull-request and Main workflows for lint, full tests, security, bug checks, dependency review, six OS lanes, and 17 real browser combinations. I haven't run them on GitHub yet, so I don't claim a hosted result or required-check rule. Edge Linux ARM64 has an upstream-availability report rather than a browser pass.
+
+Read the [test-maintenance policy](tests/README.md) before adding a feature. It explains test registration, exact collection counts, platform-specific cases, and future engine coverage. The [CI setup guide](.github/CI.md) lists the owner steps for required checks and secret push protection after a real test PR passes.
 
 ## Roadmap
 
@@ -118,7 +123,7 @@ You will choose a folder outside the repository. The suggested default will be y
 
 ### Where are the tests?
 
-You'll find them under `tests/contracts` and `tests/platform-security`. Browser helpers read executable paths and reviewed versions from a local JSON file supplied with `--config`. Keep that file outside Git.
+You'll find them under `tests/contracts`, `tests/platform-security`, and `tests/ci`. Browser helpers read executable paths and reviewed versions from a local JSON file supplied with `--config`. Keep that file outside Git.
 
 ## Community and support
 
